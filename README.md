@@ -6,9 +6,26 @@
 
 [![桌面工作台](docs/dashboard.png)](https://jiang-ran.github.io/LumaFrame/)
 
-## 单独复用组件
+## 一键导出与复用
 
-进入 [组件工坊](https://jiang-ran.github.io/LumaFrame/#组件库)，选指标卡、操作按钮或状态标签。修改显示文字、数值和圆角，通过页面主题色和明暗按钮调整颜色。点击「复制 HTML」获取带内联样式的片段，或下载可独立打开的 HTML 文件。导出的是静态样式，按钮事件和实时数据由接入项目提供。
+| 想要的结果 | 在哪里操作 | 文件内容 |
+| --- | --- | --- |
+| 可离线运行的完整工作台 | 任意页顶部「导出整页」，手机上点搜索旁的下载图标 | 单个 HTML，保留五个页面、导航、可交互图表、项目管理和组件工坊 |
+| 自己搭的网页 | [组件工坊](https://jiang-ran.github.io/LumaFrame/#组件库) → 加入页面 → 导出组合页 | 响应式 HTML，包含编排好的组件和标题，可直接编辑源码 |
+| 单个组件 | 工坊中选择「复制 HTML」或「下载」 | 带内联样式的片段或独立 HTML |
+
+**完整应用**首次在线导出需要加载打包资源。下载后可断网双击打开，也可再次导出。离线文件默认从当前页面启动，保留主题、侧栏、紧凑模式、项目视图和统计周期。项目采用示例数据，不打包本地项目、筛选条件或工坊草稿。要保存自己的组合，请单独导出组合页。文件开头的 `lf-settings` 可以调整初始配置。修改 React 逻辑请使用仓库源码。
+
+**组合页**可从「载入示例布局」开始，也可以逐个加入组件。点击铅笔修改已有项，使用上下箭头排序，预览后下载。编排保存在当前浏览器。表单控件和折叠面板支持原生交互，搜索逻辑、按钮业务和数据接口由接入项目提供。
+
+### 18 个常用组件
+
+- 数据展示 · 指标卡、进度条、环形图、柱状图、数据表
+- 表单输入 · 输入框、搜索框、下拉选择、日期选择、复选框、滑动条、多行文本
+- 操作反馈 · 操作按钮、状态标签、提示条
+- 内容布局 · 折叠面板、用户卡片、横幅
+
+[手机工坊预览](docs/compact.png)
 
 [![组件工坊](docs/studio.png)](https://jiang-ran.github.io/LumaFrame/#组件库)
 
@@ -40,7 +57,9 @@ Windows 可双击 `start.cmd`，首次自动安装依赖。生产环境运行 `n
 | 色板、弹窗、本地存储 | [ui.tsx](src/ui.tsx) 中的 tones、Modal、useSaved |
 | 字号、卡片、断点、明暗配色 | [style.css](src/style.css) 中的 .shell、.light 和媒体查询 |
 | 统计卡、折线、环形图 | [Analytics.tsx](src/Analytics.tsx) 中的 Analytics、Trend、Sources |
-| 组件预览和 HTML 导出 | [Studio.tsx](src/Studio.tsx) |
+| 组件目录与 HTML 模板 | [widgets.ts](src/widgets.ts) |
+| 工坊预览、组合与排序 | [Studio.tsx](src/Studio.tsx) |
+| 离线应用和打包逻辑 | [export.ts](src/export.ts) 和 [vite.config.ts](vite.config.ts)，部署时包含 portable.json |
 | 项目看板 | [Board.tsx](src/Board.tsx) |
 | 流光图案 | [Wave.tsx](src/Wave.tsx) 中的色标、曲线和颗粒密度 |
 

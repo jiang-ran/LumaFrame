@@ -1,3 +1,4 @@
+import { exportApp, preset } from "./export";
 import { Board } from "./Board";
 import { Studio } from "./Studio";
 import { tones, Modal, ProjectIcon, useSaved } from "./ui";
@@ -44,7 +45,9 @@ function routeIndex() {
   try {
     return Math.max(
       0,
-      pages.indexOf(decodeURIComponent(location.hash.slice(1))),
+      pages.indexOf(
+        decodeURIComponent(location.hash.slice(1)) || preset.page || "",
+      ),
     );
   } catch {
     return 0;
@@ -57,7 +60,8 @@ function App() {
   const [light, theme] = useSaved("light", false);
   const [tone, accent] = useSaved("accent", 0);
   const [dense, compact] = useSaved("dense", false);
-  const [range, period] = useState(1),
+  const [busy, setBusy] = useState(false);
+  const [range, period] = useState<number>(preset.range ?? 1),
     r = reports[range];
   const [menu, drawer] = useState(false),
     [mini, collapse] = useSaved("mini", false);
@@ -124,6 +128,25 @@ function App() {
       return () => clearTimeout(t);
     }
   }, [toast]);
+  async function downloadPage() {
+    setBusy(true);
+    try {
+      await exportApp({
+        page: pages[page],
+        light,
+        tone,
+        range,
+        board,
+        mini,
+        dense,
+      });
+      say("已导出离线应用 · 含示例项目");
+    } catch {
+      say("整页导出失败，请刷新后重试");
+    } finally {
+      setBusy(false);
+    }
+  }
   function csv() {
     const [a, b] = series(r);
     const file = new Blob(
@@ -273,6 +296,16 @@ function App() {
               <Search />
               <span>搜索页面、项目</span>
               <kbd>Ctrl K</kbd>
+            </button>
+            <button
+              className="exportApp outline"
+              aria-label="导出整页"
+              title="下载可离线运行的完整应用，使用示例项目"
+              onClick={downloadPage}
+              disabled={busy}
+            >
+              <Download />
+              <span>{busy ? "打包中" : "导出整页"}</span>
             </button>
             {mode}
             <button
@@ -433,52 +466,13 @@ function App() {
           )}
           {page === 3 && (
             <>
-              <Studio tone={tone} light={light} say={say} />
-              <div className="library">
-                <section>
-                  <h2>操作按钮</h2>
-                  <div className="flex">
-                    {add}
-                    <button className="outline" onClick={open}>
-                      <Search />
-                      搜索
-                    </button>
-                    {mode}
-                  </div>
-                </section>
-                <section>
-                  <h2>状态标签</h2>
-                  <div className="flex">
-                    {states.map((s, i) => (
-                      <span key={s} className={"badge s" + i}>
-                        <i />
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </section>
-                <section>
-                  <h2>输入与反馈</h2>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      say("表单校验通过");
-                    }}
-                  >
-                    <input
-                      aria-label="邮箱"
-                      type="email"
-                      placeholder="name@example.com"
-                      required
-                    />
-                    <button className="primary">验证邮箱</button>
-                  </form>
-                </section>
-                <section>
-                  <h2>主题色</h2>
-                  {palette}
-                </section>
-              </div>
+              <Studio
+                tone={tone}
+                light={light}
+                say={say}
+                palette={palette}
+                accent={accent}
+              />
             </>
           )}
           {page === 4 && (

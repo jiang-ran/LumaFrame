@@ -39,6 +39,12 @@ try {
       await page.screenshot({ path: "docs/" + name + ".png", fullPage: true });
   }
   await shot("dashboard");
+  if (process.argv.includes("--sample")) {
+    const sample = page.waitForEvent("download", { timeout: 20000 });
+    await click("导出整页");
+    await (await sample).saveAs("dist/LumaFrame-offline.html");
+    await page.getByRole("status").waitFor({ state: "hidden" });
+  }
   await click("切换明暗主题");
   await shot("light");
   await click("新建项目");
@@ -109,10 +115,78 @@ try {
   );
   await demo.close();
   await click("预览");
+  await click("加入页面");
+  assert.equal(await page.locator(".catalog button").count(), 18);
+  for (const button of await page.locator(".catalog button").all()) {
+    await button.click();
+    await page
+      .frameLocator(".stage iframe")
+      .locator("body > *")
+      .first()
+      .waitFor({ timeout: 5000 });
+  }
   await click("操作按钮");
   await click("状态标签");
+  await click("加入页面");
+  await click("上移第2项");
+  await click("编辑第1项");
+  await page.getByLabel("显示文字").fill("运行中 ✓");
+  await click("更新第1项");
+  await click("预览页面");
+  await page
+    .frameLocator(".composer iframe")
+    .getByText("运行中 ✓", { exact: true })
+    .waitFor();
+  const assembled = page.waitForEvent("download");
+  await click("导出组合页");
+  const assembledHtml = await readFile(await (await assembled).path(), "utf8");
+  assert(assembledHtml.indexOf("运行中") < assembledHtml.indexOf("下载量"));
+  await click("返回编排");
   await page.setViewportSize({ width: 320, height: 780 });
+  await page.getByLabel("选择组件").selectOption("7");
   await shot("compact");
+  await page.setViewportSize({ width: 1366, height: 820 });
+  await click("工作台");
+  await click("新建项目");
+  await page.getByLabel("项目名称").fill("LocalOnly-Project");
+  await click("保存项目");
+  await click("切换明暗主题");
+  await page.getByLabel("统计周期").selectOption("0");
+  const full = page.waitForEvent("download", { timeout: 20000 });
+  await click("导出整页");
+  const { pathToFileURL } = await import("node:url");
+  const { resolve } = await import("node:path");
+  const { mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const folder = await mkdtemp(resolve(tmpdir(), "lumaframe-test-"));
+  const file = resolve(folder, "test.html");
+  await (await full).saveAs(file);
+  const offline = await browser.newPage();
+  offline.on("pageerror", (e) => {
+    console.error(e);
+    errors.push(e.message);
+  });
+  await offline.context().setOffline(true);
+  await offline.goto(pathToFileURL(file).href);
+  await offline.locator(".light canvas").waitFor({ timeout: 5000 });
+  assert.equal(await offline.getByLabel("统计周期").inputValue(), "0");
+  assert(!(await readFile(file, "utf8")).includes("LocalOnly-Project"));
+  await offline.getByRole("button", { name: "组件库", exact: true }).click();
+  await offline.getByRole("button", { name: "折叠面板", exact: true }).click();
+  await offline.frameLocator(".stage iframe").locator("summary").click();
+  assert(
+    await offline
+      .frameLocator(".stage iframe")
+      .locator("details")
+      .evaluate((el) => el.open),
+  );
+  const second = offline.waitForEvent("download", { timeout: 5000 });
+  await offline.getByRole("button", { name: "导出整页" }).click();
+  await (await second).saveAs(resolve(folder, "again.html"));
+  await offline.goto(pathToFileURL(resolve(folder, "again.html")).href);
+  await offline.locator(".catalog").waitFor({ timeout: 5000 });
+  await offline.close();
+  console.log("Offline HTML passed");
   const touch = await browser.newPage({
     hasTouch: true,
     viewport: { width: 360, height: 780 },
