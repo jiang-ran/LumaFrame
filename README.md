@@ -2,9 +2,9 @@
 
 可直接改成应用后台、数据看板或桌面软件 Web 界面的 React 模板。TypeScript + Vite，图表使用 SVG，流光由 Canvas 绘制，运行时无需外部图片、字体或数据服务。
 
-[用模板创建项目](https://github.com/jiang-ran/LumaFrame/generate) · [浅色预览](docs/light.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
+**[在线预览 ↗](https://jiang-ran.github.io/LumaFrame/)** · [用模板创建项目](https://github.com/jiang-ran/LumaFrame/generate) · [浅色预览](docs/light.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
 
-![桌面工作台](docs/dashboard.png)
+[![桌面工作台](docs/dashboard.png)](https://jiang-ran.github.io/LumaFrame/)
 
 ## 开始使用
 
@@ -21,7 +21,7 @@ Windows 可双击 `start.cmd`，首次自动安装依赖。生产环境运行 `n
 
 - **工作台** · 用 Ctrl / ⌘ + K 搜索页面或项目。桌面端可折叠侧栏，小屏使用抽屉导航。
 - **项目管理** · 点击行编辑，支持创建、删除确认、名称搜索和状态筛选。
-- **数据分析** · 切换 7、30、90 天。点击「上期」切换对比线，悬停或聚焦后按方向键逐日查看，导出 CSV。
+- **数据分析** · 切换 7、30、90 天。点击「上期」切换对比线，点按、悬停或聚焦后按方向键逐日查看。点选环形图或图例查看各渠道访问量。每日明细可分页查看变化率，CSV 包含整个周期。
 - **组件库** · 试用按钮、状态标签、输入校验和配色。
 - **偏好设置** · 切换明暗、四种强调色和紧凑列表。
 
@@ -53,6 +53,12 @@ export function Board() {
 ```
 
 **数据边界** · 数字均为演示值，固定截至 2026-06-30。接 API 时替换 reports、series 和 day，并同步修改明细日期。series 返回本期与对照期两个等长数组，按日期升序排列。shares 是四个来源的百分比，合计 100。项目和外观保存在当前浏览器的 localStorage，已有记录优先于 seed。多项目共用同一域名时，修改 useSaved 的键前缀以隔离数据。接入多人协作时需自行提供后端、鉴权和持久化。
+
+## 更新在线预览
+
+本仓库的 GitHub Pages 从 `gh-pages` 分支根目录发布。更新 `main` 后，在本地运行 `npm run deploy` 重新构建并发布。发布前确认 `git remote -v` 中的 origin 是目标仓库，且已配置 Git 提交身份并具有推送权限。发布会替换该分支上的站点文件。
+
+从模板创建新仓库后，将本页两处预览链接改为自己的地址。首次发布后在 Settings → Pages 核对分支和根目录。演示站点使用浏览器本地存储，请勿填写敏感信息。
 
 ## 检查与贡献
 

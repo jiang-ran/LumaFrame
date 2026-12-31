@@ -32,7 +32,7 @@ import {
   day,
   type Project,
 } from "./data";
-import { Analytics } from "./Analytics";
+import { Analytics, Details } from "./Analytics";
 import "./style.css";
 const pages = ["工作台", "项目管理", "数据分析", "组件库", "偏好设置"];
 const icons = [LayoutDashboard, FolderKanban, ChartSpline, Blocks, Settings2];
@@ -55,7 +55,7 @@ function App() {
   const [range, period] = useState(1),
     r = reports[range];
   const [menu, drawer] = useState(false),
-    [mini, collapse] = useState(false);
+    [mini, collapse] = useSaved("mini", false);
   const [q, query] = useState(""),
     [filter, status] = useState("全部状态");
   const [search, show] = useState(false),
@@ -137,6 +137,7 @@ function App() {
     <div className="flex">
       {tones.map((color, i) => (
         <button
+          aria-pressed={tone === i}
           className="swatch"
           key={i}
           aria-label={["蓝色", "紫色", "青色", "橙色"][i]}
@@ -227,13 +228,15 @@ function App() {
           <div className="flex">
             <button
               className="desktop"
-              aria-label="折叠导航"
+              aria-expanded={!mini}
+              aria-label={mini ? "展开侧栏" : "折叠导航"}
               onClick={() => collapse(!mini)}
             >
               <PanelLeft />
             </button>
             <button
               className="mobile"
+              aria-expanded={menu}
               aria-label="展开导航"
               onClick={() => drawer(true)}
             >
@@ -246,7 +249,11 @@ function App() {
             {pages[page]}
           </div>
           <div className="flex">
-            <button className="search" onClick={open}>
+            <button
+              className="search"
+              aria-label="搜索页面、项目"
+              onClick={open}
+            >
               <Search />
               <span>搜索页面、项目</span>
               <kbd>Ctrl K</kbd>
@@ -292,20 +299,7 @@ function App() {
             </div>
           </header>
           {(page === 0 || page === 2) && <Analytics report={r} />}
-          {page === 2 && (
-            <section>
-              <header>
-                <h2>每日明细</h2>
-                <small>示例数据 · 截至 2026/06/30</small>
-              </header>
-              {series(r)[0].map((v, i) => (
-                <header className="row" key={i}>
-                  <span>{day(i, r.days)}</span>
-                  <strong>{v.toLocaleString()}</strong>
-                </header>
-              ))}
-            </section>
-          )}
+          {page === 2 && <Details key={r.days} report={r} />}
           {page < 2 && (
             <section className="projects">
               <header>
@@ -357,7 +351,30 @@ function App() {
                   <ChevronRight />
                 </button>
               ))}
-              {!rows.length && <p>暂无匹配的项目</p>}
+              {!rows.length && (
+                <div className="empty">
+                  <FolderKanban />
+                  {items.length ? (
+                    <>
+                      <p>没有符合筛选条件的项目</p>
+                      <button
+                        className="outline"
+                        onClick={() => {
+                          query("");
+                          status("全部状态");
+                        }}
+                      >
+                        清除筛选
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p>还没有项目</p>
+                      {add}
+                    </>
+                  )}
+                </div>
+              )}
             </section>
           )}
           {page === 3 && (
@@ -418,6 +435,7 @@ function App() {
               <header className="row">
                 紧凑列表
                 <input
+                  aria-label="紧凑列表"
                   type="checkbox"
                   checked={dense}
                   onChange={() => compact(!dense)}
@@ -429,6 +447,7 @@ function App() {
                   theme(false);
                   accent(0);
                   compact(false);
+                  collapse(false);
                 }}
               >
                 恢复默认外观

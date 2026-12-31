@@ -21,10 +21,11 @@ try {
     errors.push(e.message);
     console.error(e);
   });
-  await page.goto(server.resolvedUrls.local[0]);
+  await page.goto(process.env.PREVIEW_URL || server.resolvedUrls.local[0]);
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
-  await page.waitForSelector("canvas");
+  await page.waitForSelector("canvas", { timeout: 15000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   async function shot(name) {
     await page.getByRole("status").waitFor({ state: "hidden" });
     await page.mouse.move(0, 0);
@@ -54,6 +55,8 @@ try {
   await click("确认删除");
   assert.equal(await page.getByText("Renamed").count(), 0);
   await click("数据分析");
+  await click("下一页");
+  assert.equal(await page.locator(".row").count(), 10);
   await page.getByLabel("统计周期").selectOption("0");
   assert.equal(await page.locator(".row").count(), 7);
   const pending = page.waitForEvent("download");
@@ -64,10 +67,34 @@ try {
   await click("切换明暗主题");
   await page.setViewportSize({ width: 390, height: 844 });
   await shot("mobile");
+  await page.locator(".keys button").first().click();
+  assert.equal(await page.locator(".ring strong").innerText(), "54,029");
+  await page.locator(".plot").focus();
+  await page.keyboard.press("End");
+  assert.equal(await page.locator(".plot").getAttribute("aria-valuenow"), "30");
   await click("展开导航");
   await click("项目管理");
   await page.getByLabel("筛选状态").selectOption("开发中");
   assert.equal(await page.locator("button.table").count(), 1);
+  await page.getByLabel("搜索项目").fill("missing");
+  await click("清除筛选");
+  assert.equal(await page.locator("button.table").count(), 4);
+  const touch = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 360, height: 780 },
+  });
+  await touch.goto(page.url().split("#")[0]);
+  await touch.locator(".plot").tap();
+  await touch.waitForSelector(".marker");
+  for (const width of [320, 390, 768, 912, 1024, 1280]) {
+    await touch.setViewportSize({ width, height: 780 });
+    assert(
+      await touch.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      String(width),
+    );
+  }
   assert.deepEqual(errors, []);
   console.log("Passed");
 } finally {
