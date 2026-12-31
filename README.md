@@ -1,0 +1,63 @@
+# LumaFrame · 流光工作台
+
+可直接改成应用后台、数据看板或桌面软件 Web 界面的 React 模板。TypeScript + Vite，图表使用 SVG，流光由 Canvas 绘制，运行时无需外部图片、字体或数据服务。
+
+[用模板创建项目](https://github.com/jiang-ran/LumaFrame/generate) · [浅色预览](docs/light.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
+
+![桌面工作台](docs/dashboard.png)
+
+## 开始使用
+
+在 GitHub 点 **Use this template → Create a new repository**，给新项目单独的提交历史。也可下载 ZIP 解压后启动。建议 Node.js 24 或 26。
+
+```sh
+npm ci
+npm run dev
+```
+
+Windows 可双击 `start.cmd`，首次自动安装依赖。生产环境运行 `npm run build`，将 `dist/` 放到静态服务器。通过 `npm run preview` 本地预览生产构建。相对资源路径和 hash 导航可用于子目录部署。
+
+## 先试这几个交互
+
+- **工作台** · 用 Ctrl / ⌘ + K 搜索页面或项目。桌面端可折叠侧栏，小屏使用抽屉导航。
+- **项目管理** · 点击行编辑，支持创建、删除确认、名称搜索和状态筛选。
+- **数据分析** · 切换 7、30、90 天。点击「上期」切换对比线，悬停或聚焦后按方向键逐日查看，导出 CSV。
+- **组件库** · 试用按钮、状态标签、输入校验和配色。
+- **偏好设置** · 切换明暗、四种强调色和紧凑列表。
+
+## 改成你的产品
+
+| 想改什么 | 从这里开始 |
+| --- | --- |
+| 名字、用户、空间、初始项目 | [data.ts](src/data.ts) 中的 site 和 seed |
+| 导航、页面内容、项目表单 | [main.tsx](src/main.tsx) 中的 pages、icons 和 article。页面索引要与导航顺序一致 |
+| 色板、弹窗、本地存储 | [ui.tsx](src/ui.tsx) 中的 tones、Modal、useSaved |
+| 字号、卡片、断点、明暗配色 | [style.css](src/style.css) 中的 .shell、.light 和媒体查询 |
+| 统计卡、折线、环形图 | [Analytics.tsx](src/Analytics.tsx) 中的 Analytics、Trend、Sources |
+| 流光图案 | [Wave.tsx](src/Wave.tsx) 中的色标、曲线和颗粒密度 |
+
+只要看板时，可以保留样式、数据、Wave 和 Analytics，在新页面中组合组件。
+
+```tsx
+import { Analytics } from "./Analytics";
+import { reports } from "./data";
+import "./style.css";
+
+export function Board() {
+  return (
+    <div className="shell" style={{ "--accent": "#5996ff" } as React.CSSProperties}>
+      <article><Analytics report={reports[1]} /></article>
+    </div>
+  );
+}
+```
+
+**数据边界** · 数字均为演示值，固定截至 2026-06-30。接 API 时替换 reports、series 和 day，并同步修改明细日期。series 返回本期与对照期两个等长数组，按日期升序排列。shares 是四个来源的百分比，合计 100。项目和外观保存在当前浏览器的 localStorage，已有记录优先于 seed。多项目共用同一域名时，修改 useSaved 的键前缀以隔离数据。接入多人协作时需自行提供后端、鉴权和持久化。
+
+## 检查与贡献
+
+`npm test` 用独立的无头 Edge 运行交互测试。其他 Chromium 浏览器可通过 BROWSER_PATH 指定可执行文件。运行 `npm test -- --shots` 会更新三张预览图。提交改动前请运行构建和测试，界面调整请附桌面和手机效果。
+
+布局参考 [shadcn/ui Dashboard](https://ui.shadcn.com/examples/dashboard)，图标来自 [Lucide](https://lucide.dev/)。同系列 [LumaDrop](https://github.com/jiang-ran/LumaDrop) 是独立的 Flutter 水滴组件。
+
+[MIT License](LICENSE) · jiang-ran
