@@ -1,7 +1,11 @@
+import { Board } from "./Board";
+import { Studio } from "./Studio";
 import { tones, Modal, ProjectIcon, useSaved } from "./ui";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  List,
+  Columns3,
   LayoutDashboard,
   FolderKanban,
   ChartSpline,
@@ -48,6 +52,7 @@ function routeIndex() {
 }
 function App() {
   const [page, setPage] = useState(routeIndex);
+  const [board, setBoard] = useSaved("board", false);
   const [items, save] = useSaved("projects", seed);
   const [light, theme] = useSaved("light", false);
   const [tone, accent] = useSaved("accent", 0);
@@ -73,6 +78,17 @@ function App() {
   function open() {
     find("");
     show(true);
+  }
+  function updateProject(project: Project) {
+    save([
+      {
+        ...project,
+        name: project.name.trim(),
+        id: project.id || crypto.randomUUID?.() || Date.now().toString(),
+        date: new Date().toLocaleDateString("sv-SE"),
+      },
+      ...items.filter((p) => p.id !== project.id),
+    ]);
   }
   function create() {
     edit({ id: "", name: "", type: "网站", status: "开发中", date: "" });
@@ -302,7 +318,7 @@ function App() {
           {page === 2 && <Details key={r.days} report={r} />}
           {page < 2 && (
             <section className="projects">
-              <header>
+              <header className={page === 1 ? "tools" : ""}>
                 {page === 0 ? (
                   <>
                     <h2>最近项目</h2>
@@ -312,6 +328,24 @@ function App() {
                   </>
                 ) : (
                   <>
+                    <div className="switcher">
+                      <button
+                        aria-label="列表视图"
+                        aria-pressed={!board}
+                        onClick={() => setBoard(false)}
+                      >
+                        <List />
+                        列表
+                      </button>
+                      <button
+                        aria-label="看板视图"
+                        aria-pressed={board}
+                        onClick={() => setBoard(true)}
+                      >
+                        <Columns3 />
+                        看板
+                      </button>
+                    </div>
                     <input
                       aria-label="搜索项目"
                       placeholder="搜索项目"
@@ -330,27 +364,47 @@ function App() {
                   </>
                 )}
               </header>
-              <div className="table labels">
-                <span>项目名称</span>
-                <span>类型</span>
-                <span>状态</span>
-                <span>更新时间</span>
-              </div>
-              {rows.map((p) => (
-                <button key={p.id} className="table" onClick={() => edit(p)}>
-                  <b>
-                    <ProjectIcon type={p.type} />
-                    <span>{p.name}</span>
-                  </b>
-                  <span>{p.type}</span>
-                  <span className={"badge s" + states.indexOf(p.status)}>
-                    <i />
-                    {p.status}
-                  </span>
-                  <span>{p.date}</span>
-                  <ChevronRight />
-                </button>
-              ))}
+              {board && page === 1 ? (
+                rows.length > 0 && (
+                  <Board
+                    rows={rows}
+                    filter={filter}
+                    edit={edit}
+                    move={(p) => {
+                      updateProject(p);
+                      say("已移至「" + p.status + "」");
+                    }}
+                  />
+                )
+              ) : (
+                <>
+                  <div className="table labels">
+                    <span>项目名称</span>
+                    <span>类型</span>
+                    <span>状态</span>
+                    <span>更新时间</span>
+                  </div>
+                  {rows.map((p) => (
+                    <button
+                      key={p.id}
+                      className="table"
+                      onClick={() => edit(p)}
+                    >
+                      <b>
+                        <ProjectIcon type={p.type} />
+                        <span>{p.name}</span>
+                      </b>
+                      <span>{p.type}</span>
+                      <span className={"badge s" + states.indexOf(p.status)}>
+                        <i />
+                        {p.status}
+                      </span>
+                      <span>{p.date}</span>
+                      <ChevronRight />
+                    </button>
+                  ))}
+                </>
+              )}
               {!rows.length && (
                 <div className="empty">
                   <FolderKanban />
@@ -378,51 +432,54 @@ function App() {
             </section>
           )}
           {page === 3 && (
-            <div className="library">
-              <section>
-                <h2>操作按钮</h2>
-                <div className="flex">
-                  {add}
-                  <button className="outline" onClick={open}>
-                    <Search />
-                    搜索
-                  </button>
-                  {mode}
-                </div>
-              </section>
-              <section>
-                <h2>状态标签</h2>
-                <div className="flex">
-                  {states.map((s, i) => (
-                    <span key={s} className={"badge s" + i}>
-                      <i />
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </section>
-              <section>
-                <h2>输入与反馈</h2>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    say("表单校验通过");
-                  }}
-                >
-                  <input
-                    aria-label="邮箱"
-                    type="email"
-                    placeholder="name@example.com"
-                    required
-                  />
-                  <button className="primary">验证邮箱</button>
-                </form>
-              </section>
-              <section>
-                <h2>主题色</h2>
-                {palette}
-              </section>
-            </div>
+            <>
+              <Studio tone={tone} light={light} say={say} />
+              <div className="library">
+                <section>
+                  <h2>操作按钮</h2>
+                  <div className="flex">
+                    {add}
+                    <button className="outline" onClick={open}>
+                      <Search />
+                      搜索
+                    </button>
+                    {mode}
+                  </div>
+                </section>
+                <section>
+                  <h2>状态标签</h2>
+                  <div className="flex">
+                    {states.map((s, i) => (
+                      <span key={s} className={"badge s" + i}>
+                        <i />
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+                <section>
+                  <h2>输入与反馈</h2>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      say("表单校验通过");
+                    }}
+                  >
+                    <input
+                      aria-label="邮箱"
+                      type="email"
+                      placeholder="name@example.com"
+                      required
+                    />
+                    <button className="primary">验证邮箱</button>
+                  </form>
+                </section>
+                <section>
+                  <h2>主题色</h2>
+                  {palette}
+                </section>
+              </div>
+            </>
           )}
           {page === 4 && (
             <section>
@@ -520,18 +577,7 @@ function App() {
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!draft.name.trim()) return;
-                save([
-                  {
-                    ...draft,
-                    name: draft.name.trim(),
-                    id:
-                      draft.id ||
-                      crypto.randomUUID?.() ||
-                      Date.now().toString(),
-                    date: new Date().toLocaleDateString("sv-SE"),
-                  },
-                  ...items.filter((p) => p.id !== draft.id),
-                ]);
+                updateProject(draft);
                 query("");
                 status("全部状态");
                 close();

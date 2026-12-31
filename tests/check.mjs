@@ -35,7 +35,7 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    if (process.argv.includes("--shots"))
+    if (process.argv.includes("--shots") || process.argv.includes("--" + name))
       await page.screenshot({ path: "docs/" + name + ".png", fullPage: true });
   }
   await shot("dashboard");
@@ -79,6 +79,40 @@ try {
   await page.getByLabel("搜索项目").fill("missing");
   await click("清除筛选");
   assert.equal(await page.locator("button.table").count(), 4);
+  await click("看板视图");
+  await page.getByLabel("更改状态 LumaDrop").selectOption("运行中");
+  await page.reload();
+  assert.equal(
+    await page.getByLabel("更改状态 LumaDrop").inputValue(),
+    "运行中",
+  );
+  await page.getByLabel("更改状态 LumaDrop").selectOption("开发中");
+  await page.setViewportSize({ width: 1366, height: 820 });
+  await shot("board");
+  await click("组件库");
+  await shot("studio");
+  await page.getByLabel("显示文字").fill("下载量 <示例> & 测试");
+  await click("代码");
+  assert.match(
+    await page.getByLabel("HTML 代码").inputValue(),
+    /&lt;示例&gt; &amp;/,
+  );
+  const html = page.waitForEvent("download");
+  await click("下载");
+  const path = await (await html).path();
+  const { readFile } = await import("node:fs/promises");
+  const demo = await browser.newPage();
+  await demo.setContent(await readFile(path, "utf8"));
+  assert.equal(
+    await demo.locator("body span").first().innerText(),
+    "下载量 <示例> & 测试",
+  );
+  await demo.close();
+  await click("预览");
+  await click("操作按钮");
+  await click("状态标签");
+  await page.setViewportSize({ width: 320, height: 780 });
+  await shot("compact");
   const touch = await browser.newPage({
     hasTouch: true,
     viewport: { width: 360, height: 780 },

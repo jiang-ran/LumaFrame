@@ -969,3 +969,181 @@ button:disabled {
     }
   }
 }
+
+.switcher,
+.laneTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.switcher {
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.switcher button {
+  font-size: 13px;
+  padding: 5px 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.switcher [aria-pressed="true"] {
+  background: var(--fill);
+  color: var(--text);
+  box-shadow: 0 1px 4px #0001;
+}
+.tools {
+  justify-content: flex-end;
+}
+.tools .switcher {
+  margin-right: auto;
+}
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 226px), 1fr));
+  gap: 14px;
+  padding: 0 var(--pad) var(--pad);
+}
+.lane {
+  border-radius: 14px;
+  background: var(--bg);
+  padding: 12px;
+  min-width: 0;
+}
+.laneTitle {
+  justify-content: space-between;
+  padding: 4px;
+}
+.task {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--card);
+  margin-top: 12px;
+}
+.task button {
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  justify-content: start;
+}
+.task button:hover {
+  background: none;
+}
+.task button:hover b {
+  color: var(--accent);
+}
+.task b {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  margin-right: auto;
+}
+.task small {
+  display: block;
+  margin: 14px 0;
+}
+.task select {
+  width: 100%;
+  font-size: 13px;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 28%);
+  gap: 24px;
+  margin: 20px 0;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 262px;
+  background:
+    radial-gradient(var(--line) 1px, transparent 1.2px) center/16px 16px,
+    var(--bg);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 20px;
+}
+.stage > div {
+  max-width: 100%;
+}
+.stage textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 204px;
+  background: var(--bg);
+  border: 0;
+  color: var(--text);
+  resize: vertical;
+  font:
+    13px/1.6 Consolas,
+    monospace;
+}
+.controls {
+  align-self: center;
+  display: grid;
+  gap: 16px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.controls input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  color: var(--text);
+  background: var(--bg);
+  accent-color: var(--accent);
+}
+.controls b {
+  float: right;
+  color: var(--text);
+}
+.controls [type="range"] {
+  height: 24px;
+  padding: 0;
+}
+.studio header {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .stage {
+    min-height: 200px;
+    padding: 14px;
+  }
+  .studio header .flex {
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .switcher button {
+    padding: 6px 9px;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tools .switcher {
+    grid-column: 1/-1;
+  }
+  .projects .tools input {
+    width: 100%;
+  }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  .lanes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .task {
+    padding: 10px;
+  }
+  .task button > svg {
+    display: none;
+  }
+  .lane:only-child {
+    grid-column: 1/-1;
+  }
+}

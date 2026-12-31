@@ -6,6 +6,12 @@
 
 [![桌面工作台](docs/dashboard.png)](https://jiang-ran.github.io/LumaFrame/)
 
+## 单独复用组件
+
+进入 [组件工坊](https://jiang-ran.github.io/LumaFrame/#组件库)，选指标卡、操作按钮或状态标签。修改显示文字、数值和圆角，通过页面主题色和明暗按钮调整颜色。点击「复制 HTML」获取带内联样式的片段，或下载可独立打开的 HTML 文件。导出的是静态样式，按钮事件和实时数据由接入项目提供。
+
+[![组件工坊](docs/studio.png)](https://jiang-ran.github.io/LumaFrame/#组件库)
+
 ## 开始使用
 
 在 GitHub 点 **Use this template → Create a new repository**，给新项目单独的提交历史。也可下载 ZIP 解压后启动。建议 Node.js 24 或 26。
@@ -20,7 +26,7 @@ Windows 可双击 `start.cmd`，首次自动安装依赖。生产环境运行 `n
 ## 先试这几个交互
 
 - **工作台** · 用 Ctrl / ⌘ + K 搜索页面或项目。桌面端可折叠侧栏，小屏使用抽屉导航。
-- **项目管理** · 点击行编辑，支持创建、删除确认、名称搜索和状态筛选。
+- **项目管理** · 点击行编辑，支持创建、删除确认、名称搜索和状态筛选。切换到[看板视图](docs/board.png)可按状态分组，使用卡片下拉框直接移动项目。视图选择和项目状态保存在本地。
 - **数据分析** · 切换 7、30、90 天。点击「上期」切换对比线，点按、悬停或聚焦后按方向键逐日查看。点选环形图或图例查看各渠道访问量。每日明细可分页查看变化率，CSV 包含整个周期。
 - **组件库** · 试用按钮、状态标签、输入校验和配色。
 - **偏好设置** · 切换明暗、四种强调色和紧凑列表。
@@ -34,6 +40,8 @@ Windows 可双击 `start.cmd`，首次自动安装依赖。生产环境运行 `n
 | 色板、弹窗、本地存储 | [ui.tsx](src/ui.tsx) 中的 tones、Modal、useSaved |
 | 字号、卡片、断点、明暗配色 | [style.css](src/style.css) 中的 .shell、.light 和媒体查询 |
 | 统计卡、折线、环形图 | [Analytics.tsx](src/Analytics.tsx) 中的 Analytics、Trend、Sources |
+| 组件预览和 HTML 导出 | [Studio.tsx](src/Studio.tsx) |
+| 项目看板 | [Board.tsx](src/Board.tsx) |
 | 流光图案 | [Wave.tsx](src/Wave.tsx) 中的色标、曲线和颗粒密度 |
 
 只要看板时，可以保留样式、数据、Wave 和 Analytics，在新页面中组合组件。
@@ -58,11 +66,11 @@ export function Board() {
 
 本仓库的 GitHub Pages 从 `gh-pages` 分支根目录发布。更新 `main` 后，在本地运行 `npm run deploy` 重新构建并发布。发布前确认 `git remote -v` 中的 origin 是目标仓库，且已配置 Git 提交身份并具有推送权限。发布会替换该分支上的站点文件。
 
-从模板创建新仓库后，将本页两处预览链接改为自己的地址。首次发布后在 Settings → Pages 核对分支和根目录。演示站点使用浏览器本地存储，请勿填写敏感信息。
+从模板创建新仓库后，将本页预览链接改为自己的地址。首次发布后在 Settings → Pages 核对分支和根目录。演示站点使用浏览器本地存储，请勿填写敏感信息。
 
 ## 检查与贡献
 
-`npm test` 用独立的无头 Edge 运行交互测试。其他 Chromium 浏览器可通过 BROWSER_PATH 指定可执行文件。运行 `npm test -- --shots` 会更新三张预览图。提交改动前请运行构建和测试，界面调整请附桌面和手机效果。
+`npm test` 用独立的无头 Edge 运行交互测试。其他 Chromium 浏览器可通过 BROWSER_PATH 指定可执行文件。运行 `npm test -- --shots` 会更新预览图。提交改动前请运行构建和测试，界面调整请附桌面和手机效果。
 
 布局参考 [shadcn/ui Dashboard](https://ui.shadcn.com/examples/dashboard)，图标来自 [Lucide](https://lucide.dev/)。同系列 [LumaDrop](https://github.com/jiang-ran/LumaDrop) 是独立的 Flutter 水滴组件。
 
