@@ -2,11 +2,26 @@
 
 可直接改成应用后台、数据看板或桌面软件 Web 界面的 React 模板。TypeScript + Vite，图表使用 SVG，流光由 Canvas 绘制，运行时无需外部图片、字体或数据服务。
 
-A React dashboard starter with an offline exporter, 18 HTML widgets and [LumaLens](public/lens/README.md), a standalone image comparison Web Component.
+A React dashboard starter with an offline exporter, 18 HTML widgets, [four interactive Web Components](public/motion/README.md) and [LumaLens](public/lens/README.md), a standalone image comparison Web Component.
 
-**[在线预览 ↗](https://jiang-ran.github.io/LumaFrame/)** · [LumaLens 图像对比](https://jiang-ran.github.io/LumaFrame/lens/) · [用模板创建项目](https://github.com/jiang-ran/LumaFrame/generate) · [浅色预览](docs/light.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
+**[在线预览 ↗](https://jiang-ran.github.io/LumaFrame/)** · [Luma Motion 动效组件](https://jiang-ran.github.io/LumaFrame/motion/) · [LumaLens 图像对比](https://jiang-ran.github.io/LumaFrame/lens/) · [用模板创建项目](https://github.com/jiang-ran/LumaFrame/generate) · [浅色预览](docs/light.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
 
 [![桌面工作台](docs/dashboard.png)](https://jiang-ran.github.io/LumaFrame/)
+
+## Luma Motion · 四个独立动效组件
+
+[在线调试](https://jiang-ran.github.io/LumaFrame/motion/) · [单文件离线合集](https://jiang-ran.github.io/LumaFrame/LumaMotion.html) · [English / 中文 API](public/motion/README.md) · [手机预览](docs/motion-mobile.png)
+
+[![Luma Motion 动效组件](docs/motion.png)](https://jiang-ran.github.io/LumaFrame/motion/)
+
+| 组件 | 可以试什么 |
+| --- | --- |
+| [LumaDock](https://jiang-ran.github.io/LumaFrame/motion/#dock) | 悬停放大图标，使用方向键切换导航 |
+| [LumaIsland](https://jiang-ran.github.io/LumaFrame/motion/#island) | 展开胶囊，暂停模拟任务，添加排队通知 |
+| [LumaFlow](https://jiang-ran.github.io/LumaFrame/motion/#flow) | 移动指针控制粒子流向，点击产生涟漪 |
+| [LumaGlass](https://jiang-ran.github.io/LumaFrame/motion/#glass) | 用玻璃开关与滑杆改变示例页面的亮度 |
+
+每个组件均可单独下载 JS 和复制接入代码，也可以导出包含场景的独立 HTML。工作台的整页导出与动效合集分别打包。
 
 ## LumaLens · 独立图像对比插件
 

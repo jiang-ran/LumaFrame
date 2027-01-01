@@ -42,6 +42,7 @@ export default defineConfig({
       },
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
+          if (req.url === "/motion/") req.url = "/motion/index.html";
           if (req.url === "/lens/") req.url = "/lens/index.html";
 
           next();

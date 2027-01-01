@@ -5,6 +5,7 @@ import { tones, Modal, ProjectIcon, useSaved } from "./ui";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Sparkles,
   ScanLine,
   List,
   Columns3,
@@ -256,6 +257,16 @@ function App() {
             >
               <ScanLine />
               <span>图像对比</span>
+            </a>
+          )}
+          {!preset.instance && (
+            <a
+              className="lensLink"
+              href="./motion/index.html"
+              title="Luma Motion"
+            >
+              <Sparkles />
+              <span>动效组件</span>
             </a>
           )}
         </nav>
