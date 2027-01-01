@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LumaLens · Image comparison toolkit</title>
+    <meta
+      name="description"
+      content="Compare two images locally with a draggable split, a magnifier and a pixel difference map. Export an interactive HTML. No upload."
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="luma-lens.js"></script>
+    <script defer src="demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="logo">
+          <img width="34" src="icon.svg" alt="" />LumaLens <small>1.0</small>
+        </div>
+        <nav>
+          <a href="../">LumaFrame ↗</a><button id="language">EN</button
+          ><a class="git" href="https://github.com/jiang-ran/LumaFrame"
+            ><i data-i="star"></i>GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1 data-en="Image comparison studio">图像对比实验室</h1>
+          <p
+            data-en="Drop two images to inspect the details. Your files stay in this browser."
+          >
+            拖入两张图片，检查每一处细节。图片只在本机处理。
+          </p>
+        </div>
+        <div class="links">
+          <button id="copy">
+            <i data-i="code"></i><span data-en="Copy embed">复制代码</span>
+          </button>
+          <a href="luma-lens.js" class="primary" download
+            ><i data-i="download"></i
+            ><span data-en="Get plugin">下载插件</span></a
+          >
+        </div>
+      </div>
+      <div class="layout">
+        <section class="stage">
+          <div class="toolbar">
+            <div class="modes">
+              <button data-mode="split" aria-pressed="true">
+                <i data-i="split"></i><span data-en="Split">滑动对比</span>
+              </button>
+              <button data-mode="lens" aria-pressed="false">
+                <i data-i="zoom"></i><span data-en="Loupe">放大镜</span>
+              </button>
+              <button data-mode="diff" aria-pressed="false">
+                <i data-i="diff"></i><span data-en="Diff">像素差异</span>
+              </button>
+            </div>
+            <div class="zoom">
+              <button id="minus" aria-label="缩小" data-label="Zoom out">
+                <i data-i="minus"></i>
+              </button>
+              <button id="scale" aria-label="重置缩放" data-label="Reset zoom">
+                100%
+              </button>
+              <button id="plus" aria-label="放大" data-label="Zoom in">
+                <i data-i="plus"></i>
+              </button>
+              <button
+                id="pan"
+                aria-label="平移"
+                data-label="Pan"
+                aria-pressed="false"
+              >
+                <i data-i="hand"></i>
+              </button>
+              <button id="expand" aria-label="全屏" data-label="Fullscreen">
+                <i data-i="full"></i>
+              </button>
+            </div>
+          </div>
+          <div class="image">
+            <luma-lens
+              before="mesh.png"
+              after="prism.png"
+              lang="zh"
+              mode="split"
+            ></luma-lens>
+            <div class="chip a">A <span data-en="Before">原图</span></div>
+            <div class="chip b">B <span data-en="After">对照图</span></div>
+          </div>
+          <div class="status">
+            <span id="hint"></span><span id="size"></span>
+          </div>
+        </section>
+        <aside>
+          <div class="line">
+            <h2 data-en="Source images">对比图源</h2>
+            <button id="restore">
+              <i data-i="reset"></i><span data-en="Example">恢复示例</span>
+            </button>
+          </div>
+          <div class="slots">
+            <button class="slot" data-slot="0">
+              <img src="mesh.png" alt="" /><span
+                ><b>A <span data-en="Before">原图</span></b
+                ><small>mesh.png</small></span
+              ><i data-i="upload"></i>
+            </button>
+            <button id="swap" aria-label="交换图片" data-label="Swap images">
+              <i data-i="swap"></i>
+            </button>
+            <button class="slot" data-slot="1">
+              <img src="prism.png" alt="" /><span
+                ><b>B <span data-en="After">对照图</span></b
+                ><small>prism.png</small></span
+              ><i data-i="upload"></i>
+            </button>
+          </div>
+          <input
+            id="files"
+            type="file"
+            multiple
+            accept="image/png,image/jpeg,image/webp,image/avif"
+            hidden
+          />
+          <button id="browse">
+            <i data-i="plus"></i
+            ><span data-en="Select images">选择本地图片</span>
+          </button>
+          <hr />
+          <div class="line">
+            <h2 data-en="Controls">参数调节</h2>
+            <button id="reset" data-en="Reset">重置</button>
+          </div>
+          <label class="line" for="control"
+            ><span id="controlName"></span><b id="value"></b
+          ></label>
+          <input type="range" id="control" min="0" max="100" value="50" />
+          <div id="detail"></div>
+          <div class="end">
+            <button class="primary" id="export">
+              <i data-i="export"></i
+              ><span data-en="Export interactive HTML"
+                >导出交互网页</span
+              ></button
+            ><small data-en="Includes both images. Opens offline."
+              >文件包含两张原图，可离线打开。</small
+            >
+          </div>
+        </aside>
+      </div>
+      <section class="snippet">
+        <div class="line">
+          <h2>
+            <i data-i="code"></i
+            ><span data-en="Embed in your page">嵌入你的网页</span>
+          </h2>
+          <a
+            href="https://github.com/jiang-ran/LumaFrame/tree/main/public/lens"
+            data-en="API docs ↗"
+            >开发文档 ↗</a
+          >
+        </div>
+        <p
+          data-en="Place the plugin beside your HTML. Replace before.png and after.png with your own image paths."
+        >
+          将插件和 HTML 放在同一目录，替换 before.png 与 after.png
+          为自己的图片路径。
+        </p>
+        <pre><code></code></pre>
+      </section>
+      <footer>
+        LumaLens · MIT <a class="portable" href="../LumaLens.html" download data-en="Offline studio ↓">离线工具 ↓</a> <a href="https://github.com/jiang-ran">jiang-ran ↗</a>
+      </footer>
+    </main>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

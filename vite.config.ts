@@ -41,6 +41,12 @@ export default defineConfig({
         });
       },
       configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url === "/lens/") req.url = "/lens/index.html";
+
+          next();
+        });
+
         server.middlewares.use("/portable.json", async (_, res, next) => {
           try {
             const result = await build({

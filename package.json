@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "vite",
     "deploy": "npm run build && gh-pages -d dist --nojekyll",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/lens-offline.mjs",
     "preview": "vite preview",
-    "test": "node tests/check.mjs"
+    "test": "node tests/check.mjs",
+    "test:lens": "npm run lens:offline && node tests/lens.mjs",
+    "lens:offline": "node scripts/lens-offline.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.98.0",

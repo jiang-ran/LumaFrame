@@ -1393,3 +1393,26 @@ button:disabled {
     margin: 0;
   }
 }
+
+.lensLink {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--sub);
+  font-size: 15px;
+  text-decoration: none;
+  padding: 12px 15px;
+  border-radius: 9px;
+}
+.lensLink:hover {
+  color: var(--text);
+  background: var(--fill);
+}
+@media (min-width: 901px) {
+  .mini .lensLink {
+    justify-content: center;
+  }
+  .mini .lensLink span {
+    display: none;
+  }
+}

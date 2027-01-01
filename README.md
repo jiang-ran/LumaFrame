@@ -2,9 +2,26 @@
 
 可直接改成应用后台、数据看板或桌面软件 Web 界面的 React 模板。TypeScript + Vite，图表使用 SVG，流光由 Canvas 绘制，运行时无需外部图片、字体或数据服务。
 
-**[在线预览 ↗](https://jiang-ran.github.io/LumaFrame/)** · [用模板创建项目](https://github.com/jiang-ran/LumaFrame/generate) · [浅色预览](docs/light.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
+A React dashboard starter with an offline exporter, 18 HTML widgets and [LumaLens](public/lens/README.md), a standalone image comparison Web Component.
+
+**[在线预览 ↗](https://jiang-ran.github.io/LumaFrame/)** · [LumaLens 图像对比](https://jiang-ran.github.io/LumaFrame/lens/) · [用模板创建项目](https://github.com/jiang-ran/LumaFrame/generate) · [浅色预览](docs/light.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
 
 [![桌面工作台](docs/dashboard.png)](https://jiang-ran.github.io/LumaFrame/)
+
+## LumaLens · 独立图像对比插件
+
+[在线试用](https://jiang-ran.github.io/LumaFrame/lens/) · [English / 中文文档](public/lens/README.md) · [完整单文件版](https://jiang-ran.github.io/LumaFrame/LumaLens.html) · [插件源码](public/lens/luma-lens.js) · [手机预览](docs/lens-mobile.png)
+
+滑动对比设计稿与实装截图，放大检查局部，或按阈值统计变化像素。浏览器本地处理，支持导出带两张原图的离线交互网页。组件不依赖 React。
+
+[![LumaLens 图像对比实验室](docs/lens.png)](https://jiang-ran.github.io/LumaFrame/lens/)
+
+```html
+<script src="./luma-lens.js"></script>
+<luma-lens before="design.png" after="build.png"></luma-lens>
+```
+
+工作台的「导出整页」只打包原有五页。需要独立使用整套图像工具时，运行 `npm run lens:offline` 生成 `dist/LumaLens.html`。
 
 ## 一键导出与复用
 

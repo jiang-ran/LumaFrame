@@ -5,6 +5,7 @@ import { tones, Modal, ProjectIcon, useSaved } from "./ui";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  ScanLine,
   List,
   Columns3,
   LayoutDashboard,
@@ -247,6 +248,16 @@ function App() {
               </div>
             );
           })}
+          {!preset.instance && (
+            <a
+              className="lensLink"
+              href="./lens/index.html"
+              title="LumaLens 图像对比"
+            >
+              <ScanLine />
+              <span>图像对比</span>
+            </a>
+          )}
         </nav>
         <div className="sidefoot">
           <div className="avatar">
