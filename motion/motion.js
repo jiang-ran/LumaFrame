@@ -8,9 +8,51 @@ if (
   ["localhost", "127.0.0.1"].includes(location.hostname)
 )
   $(".pack").remove();
-const names = ["dock", "island", "flow", "glass"];
+const names = [
+  "deck",
+  "gradient",
+  "flip",
+  "trend",
+  "dock",
+  "island",
+  "flow",
+  "glass",
+];
 const nameOf = (id) => "Luma" + id[0].toUpperCase() + id.slice(1);
 const definitions = {
+  deck: [
+    ["spread", "卡片间距", "Spread", 35, 90, 1, 68],
+    ["index", "起始卡片", "Start at", 0, 2, 1, 0],
+  ],
+  gradient: [
+    ["angle", "渐变角度", "Angle", 0, 360, 1, 120],
+    ["midpoint", "色标位置", "Stop (%)", 5, 95, 1, 50],
+  ],
+  flip: [
+    ["seconds", "时长（秒）", "Seconds", 1, 5999, 1, 1500],
+    [
+      "accent",
+      "强调色",
+      "Accent",
+      ["#ff8052", "#ffcf64", "#83e5ff"],
+      0,
+      0,
+      "#ff8052",
+    ],
+  ],
+  trend: [
+    ["days", "时间范围", "Days", ["7", "14", "30"], 0, 0, "7"],
+    [
+      "accent",
+      "曲线颜色",
+      "Line",
+      ["#b8fc78", "#83e5ff", "#ff8052"],
+      0,
+      0,
+      "#b8fc78",
+    ],
+  ],
+
   dock: [
     ["size", "图标尺寸", "Icon size", 32, 68, 1, 52],
     ["magnification", "放大倍数", "Scale", 1, 2, 0.05, 1.6],
@@ -119,6 +161,10 @@ function landscape() {
  </svg>`;
 }
 const css = {
+  deck: `.deck{background:radial-gradient(ellipse at 50% 32%,#fff,#e4e0f2 75%,#d4cfe5)}`,
+  gradient: `.gradient{background:radial-gradient(ellipse at 2% 1%,#fff2de,transparent 66%),radial-gradient(ellipse at 100% 95%,#b2dafd,transparent 67%),#d6b6fb}`,
+  flip: `.flip{background:radial-gradient(#97250635 .75px,transparent 1px) 0 0 / 5px 5px,linear-gradient(135deg,#ffa575,#fa6231 65%,#ee4f2e)}`,
+  trend: `.trend{background:radial-gradient(ellipse at top left,#616986,transparent 80%),linear-gradient(130deg,#353747,#181c2d)}`,
   dock: `.dock{background:#543779}.dock luma-dock{margin-top:72px;width:min(100%,540px)}.dock output{position:absolute;top:12px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 7px #37234a}`,
   island: `.island{background:radial-gradient(ellipse at 0 10%,#ffedd9,transparent 60%),radial-gradient(ellipse at 90% 107%,#eab3fd,transparent 72%),linear-gradient(140deg,#ffc1a9,#ffc1d9 45%,#becafa);color:white}
  .island:before,.island:after{content:"";position:absolute;width:140%;height:100%;background:linear-gradient(#fffdff6b,transparent 55%);box-shadow:inset 0 2px 3px white;border-radius:50%;transform:rotate(-26deg);z-index:-1;top:24%;left:-12%}
@@ -144,6 +190,10 @@ const css = {
  .glass luma-glass-button{font-size:17px;font-weight:600;line-height:1}`,
 };
 const setup = {
+  deck: function () {},
+  gradient: function () {},
+  flip: function () {},
+  trend: function () {},
   dock: function (stage) {
     const dock = stage.querySelector("luma-dock"),
       out = stage.querySelector("output");
@@ -234,6 +284,22 @@ const setup = {
 };
 function body(id) {
   const v = settings[id];
+  if (["deck", "gradient", "flip", "trend"].includes(id)) {
+    const attrs = Object.entries(v)
+      .map(([k, value]) => k + '="' + value + '"')
+      .join(" ");
+    return (
+      "<luma-" +
+      id +
+      ' lang="' +
+      t("zh", "en") +
+      '" ' +
+      attrs +
+      "></luma-" +
+      id +
+      ">"
+    );
+  }
   if (id === "dock")
     return (
       landscape() +
@@ -257,6 +323,16 @@ function body(id) {
  </luma-glass>`;
 }
 const descriptions = {
+  deck: ["叠卡轮播 · 左右拖动，点按切换", "Swipe the stack or use the arrows."],
+  gradient: [
+    "渐变编辑 · 点选颜色，复制 CSS",
+    "Edit colors and copy the gradient CSS.",
+  ],
+  flip: ["翻页计时 · 开始专注，随时加时", "Start a countdown or add a minute."],
+  trend: [
+    "交互趋势 · 切换周期，滑动读数",
+    "Change periods and scrub the curve.",
+  ],
   dock: ["磁吸导航 · 悬停放大，点击切换", "Hover to magnify. Select an app."],
   island: [
     "通知队列 · 点击展开，暂停任务",
@@ -334,7 +410,10 @@ function code() {
 </luma-glass>`,
   };
   $("textarea").value =
-    '<script src="./luma-' + current + '.js"></script>\n' + snippet[current]();
+    '<script src="./luma-' +
+    current +
+    '.js"></script>\n' +
+    (snippet[current]?.() ?? body(current));
   $("#notice").textContent = "";
 }
 function apply(id, key, value) {
@@ -345,13 +424,19 @@ function apply(id, key, value) {
   else if (key === "progress") {
     component.dataset.start = value;
     stage.querySelector(".start").click();
-  } else if (key === "accent")
+  } else if (key === "accent" && id === "island")
     component.style.setProperty("--island-accent", value);
   else component.setAttribute(key, value);
   code();
 }
 function fields() {
   const choiceNames = {
+    7: ["7 天", "7 days"],
+    14: ["14 天", "14 days"],
+    30: ["30 天", "30 days"],
+    "#ff8052": ["珊瑚", "Coral"],
+    "#b8fc78": ["青柠", "Lime"],
+    "#ffcf64": ["琥珀", "Amber"],
     compact: ["收起", "Compact"],
     expanded: ["展开", "Expanded"],
     aurora: ["极光", "Aurora"],
@@ -427,6 +512,24 @@ function route() {
   $("#mount").innerHTML = markup(id);
   setup[id]($("#mount .stage"));
   fields();
+  const host = $("#mount luma-" + id);
+  function sync(keys) {
+    for (const key of keys)
+      if (host.hasAttribute(key)) settings[id][key] = host.getAttribute(key);
+    fields();
+  }
+  if (id === "gradient")
+    host.addEventListener("gradient-change", () =>
+      sync(["colors", "angle", "midpoint"]),
+    );
+  if (id === "trend")
+    host.addEventListener("period-change", () => sync(["days"]));
+  if (id === "deck")
+    host.addEventListener("deck-change", (e) => {
+      if (+settings.deck.index === e.detail.index) return;
+      settings.deck.index = e.detail.index;
+      fields();
+    });
   if (id === "flow") {
     const flow = $("#mount luma-flow");
     $("#mount .color").addEventListener("click", () => {

@@ -6,7 +6,7 @@
     <title>Luma Motion · Interactive Web Components</title>
     <meta
       name="description"
-      content="Four standalone Web Components. Explore spring navigation, queued notifications, interactive particle ribbons and glass controls. Copy the code or download a working HTML."
+      content="Eight standalone Web Components. Explore a swipe deck, gradient editor, flip countdown, interactive charts and more. Copy the code or download a working HTML."
     />
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iLjYiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZGRmZmFiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjJlY2MxIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHBhdGggZmlsbD0idXJsKCNnKSIgZD0iTTAgMzEgMTMgN2g4TDggMzFabTEyIDBMMjUgN2g4TDIwIDMxWm0xMiAwIDExLTIwIDQgOC03IDEyWiIvPjwvc3ZnPgo=" />
     <style>* {
@@ -386,9 +386,9 @@ textarea {
         <div>
           <h1 data-en="Interactive components">交互组件实验室</h1>
           <p
-            data-en="Four independent Web Components. Adjust them here, then take the code."
+            data-en="Eight independent Web Components. Adjust them here, then take the code."
           >
-            四个独立组件，直接上手体验，调好参数后带走代码。
+            八个独立组件，直接上手体验，调好参数后带走代码。
           </p>
         </div>
         <a class="btn pack" href="../LumaMotion.html" download
@@ -1499,6 +1499,955 @@ SOFTWARE.
   }
 })();
 </script>
+    <script id="source-deck">/*! luma-deck v1.0.0 · https://github.com/jiang-ran/LumaFrame
+MIT License
+
+Copyright (c) 2026–2027 jiang-ran
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(() => {
+  if (customElements.get("luma-deck")) return;
+  // The sample prints are vectors. Supply your own image URLs through .items.
+  const prints = [
+    [
+      "Fuji",
+      "JAPAN",
+      "#f77879",
+      "#ffe4ad",
+      `<circle cx="150" cy="65" r="33" fill="#fff2cd"/>
+<path fill="#69709e" d="M-5 140 40 103 73 66 99 66 127 101 210 149Z"/>
+<path fill="#fcf3ec" d="M45 99 73 66H99L123 97 99 84 101 95 83 79 71 91 73 82Z"/>
+<path fill="#374274" d="M0 97 42 116 57 111 82 125 123 115 187 101 200 103V180H0"/>
+<path fill="#f7ae9f" d="M0 126H200V168H0"/><path fill="#fff2bd" d="M87 130h83l-43 2 50 2-91 4 36-5Z"/>
+<path fill="#282344" d="M0 118 88 146 200 137V200H0Z"/>
+<path stroke="#ad3030" stroke-width="6" d="M131 148 134 99M177 148 174 99M120 111H188M124 100H184"/>
+<path stroke="#321f36" stroke-width="5" fill="none" d="M113 94Q153 101 195 94"/>`,
+    ],
+    [
+      "Sahara",
+      "MOROCCO",
+      "#f05d31",
+      "#ffdc85",
+      `<circle fill="#fff1ae" cx="100" cy="75" r="44"/>
+<path fill="#ea7337" d="M0 90Q41 62 101 100T200 75V200H0"/>
+<path fill="#ffb042" d="M0 137Q47 106 147 86L84 172Z"/>
+<path fill="#bb3c22" d="M147 86Q136 101 200 116V200H0Q118 129 147 86"/>
+<path fill="#762433" d="M0 110Q60 108 115 148L200 103V200H0"/>
+<path fill="#28152c" d="M0 144Q124 172 200 113V200H0"/>
+<path stroke="#6a2a2d" stroke-width="2" fill="none" d="M54 61q6 -2 11 3 3 -7 10 -8 M77 48q4 -1 8 2 3 -6 9 -6"/>`,
+    ],
+    [
+      "Lofoten",
+      "NORWAY",
+      "#18205b",
+      "#6ae1e5",
+      `<path fill="#59ffd3" opacity=".6" d="M0 82 Q52 -5 120 34T200 6Q171 81 104 52T0 82"/><circle cx="70" cy="58" r="18" fill="#f2fbff"/>
+<path fill="#407fa1" d="M0 120 52 80 96 110 149 51 200 104V200H0"/>
+<path fill="#c2fbff" d="M106 99 149 51 182 85 152 69 151 88 139 71Z"/>
+<path fill="#132955" d="M0 99 44 106 76 128 200 91V200H0"/>
+<path fill="#4bb9c7" d="M60 126H200V158H0V145Z"/>
+<path fill="#071d39" d="M0 139L200 153V200H0Z"/>
+${[3, 24, 46, 72, 168, 193].map((x, i) => '<path transform="translate(' + x + " 155) scale(" + [1, 0.8, 0.59, 0.43, 0.56, 1][i] + ')" fill="#081e3c" d="M0 -89L-13 -54H-8L-19 -30H-11L-26 0H26L11 -30H19L8 -54H13Z"/>').join("")}`,
+    ],
+  ].map(([title, subtitle, top, bottom, art]) => ({
+    title,
+    subtitle,
+    image:
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${top}"/><stop offset=".65" stop-color="${bottom}"/></linearGradient><rect width="200" height="200" fill="url(#sky)"/>${art}</svg>`,
+      ),
+  }));
+  class LumaDeck extends HTMLElement {
+    static observedAttributes = ["index", "spread"];
+    #items = prints;
+    #index = 0;
+    #drag = null;
+    #root = this.attachShadow({ mode: "open" });
+    constructor() {
+      super();
+      this.#root.innerHTML = `<style>
+:host{display:block;width:min(100%,480px);font:14px system-ui;color:#2b2734;user-select:none}
+.track{height:195px;position:relative;touch-action:pan-y;cursor:grab;isolation:isolate;overflow:clip;overflow-clip-margin:14px}
+.track:active{cursor:grabbing}
+.card{position:absolute;inset:0;margin:auto;width:min(42%,178px);aspect-ratio:1;height:fit-content;border-radius:19px;overflow:hidden;box-shadow:0 8px 18px #261d422d,0 1px 2px #1b133d29;color:white;background:#283554;transition:transform .63s cubic-bezier(.19,.93,.23,1.08),opacity .35s}
+img{width:100%;aspect-ratio:1;object-fit:cover;display:block;pointer-events:none}
+.card:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 48%,#0a0f2dcf);box-shadow:inset 0 0 0 1px #ffffff52;border-radius:inherit}
+strong,small{position:absolute;z-index:1;left:10%;right:5%;bottom:8%;font:italic 600 clamp(24px,7vw,32px) Georgia,serif;letter-spacing:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small{bottom:32%;font:700 9px system-ui;letter-spacing:2px}
+strong,small{transition:opacity .23s .1s,transform .38s .08s}
+.card[aria-hidden=true] :is(strong,small){opacity:0;transform:translateY(8px);transition-delay:0s}
+.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
+button{border:1px solid #19103110;border-radius:50%;background:#ffffffd9;width:32px;height:32px;display:grid;place-items:center;color:inherit;cursor:pointer;transition:transform .23s;box-shadow:0 2px 3px #12153a0a}
+button:active{transform:scale(.86)}
+.dots{display:flex;gap:4px;align-items:center;max-width:42%;overflow:hidden}
+i{height:5px;width:5px;background:#39315540;border-radius:8px;transition:.4s}
+i.on{width:21px;background:#342a50}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><div class="track"></div><div class="controls"><button type="button"><svg width="16" height="16"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><div class="dots" aria-live="polite"></div><button type="button"><svg width="16" height="16"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>`;
+      const track = this.#root.querySelector(".track");
+      this.#root
+        .querySelectorAll("button")
+        .forEach(
+          (b, i) => (b.onclick = () => this.go(this.#index + (i ? 1 : -1))),
+        );
+      this.#root.addEventListener("keydown", (e) => {
+        if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+          e.preventDefault();
+          this.go(this.#index + (e.key === "ArrowRight" ? 1 : -1));
+        }
+      });
+      track.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        track.setPointerCapture(e.pointerId);
+        this.#drag = {
+          x: e.clientX,
+          id: e.pointerId,
+          step: Number(e.target.closest(".card")?.dataset.step || 0),
+        };
+      };
+      track.onpointermove = (e) => {
+        if (this.#drag?.id === e.pointerId)
+          this.#layout(
+            Math.max(-1, Math.min(1, (e.clientX - this.#drag.x) / 140)),
+          );
+      };
+      track.onlostpointercapture = () => {
+        this.#drag = null;
+        this.#layout();
+      };
+      track.onpointerup = (e) => {
+        if (this.#drag?.id !== e.pointerId) return;
+        const dx = e.clientX - this.#drag.x;
+        const step =
+          Math.abs(dx) > 32
+            ? -Math.sign(dx)
+            : Math.abs(dx) < 6
+              ? this.#drag.step
+              : 0;
+        this.#drag = null;
+        this.go(this.#index + step);
+      };
+    }
+    connectedCallback() {
+      this.#build();
+    }
+    attributeChangedCallback(key) {
+      if (!this.isConnected) return;
+      if (key === "index") this.go(+this.getAttribute(key));
+      else this.#layout();
+    }
+    get items() {
+      return this.#items.slice();
+    }
+    set items(list) {
+      if (!Array.isArray(list) || list.length < 2)
+        throw new TypeError("Provide at least two slides");
+      this.#items = list.slice();
+      if (this.isConnected) this.#build();
+    }
+    get index() {
+      return this.#index;
+    }
+    #build() {
+      const zh = this.lang.startsWith("zh");
+      this.#root
+        .querySelectorAll("button")
+        .forEach((b, i) =>
+          b.setAttribute(
+            "aria-label",
+            (zh ? ["上一张", "下一张"] : ["Previous", "Next"])[i],
+          ),
+        );
+      const track = this.#root.querySelector(".track");
+      track.replaceChildren();
+      this.#items.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<img draggable="false" alt=""><small></small><strong></strong>';
+        card.querySelector("img").src = item.image;
+        card.querySelector("small").textContent = item.subtitle ?? "";
+        card.querySelector("strong").textContent = item.title;
+        track.append(card);
+      });
+      this.#root.querySelector(".dots").innerHTML = "<i></i>".repeat(
+        this.#items.length,
+      );
+      this.go(+this.getAttribute("index"), false);
+    }
+    go(n, notify = true) {
+      const length = this.#items.length;
+      const last = this.#index;
+      this.#index =
+        (((Number.isFinite(n) ? Math.trunc(n) : 0) % length) + length) % length;
+      this.#layout();
+      const dots = this.#root.querySelector(".dots");
+      dots
+        .querySelectorAll("i")
+        .forEach((d, i) => d.classList.toggle("on", i === this.#index));
+      dots.setAttribute(
+        "aria-label",
+        this.#index + 1 + " / " + length + " " + this.#items[this.#index].title,
+      );
+      if (notify && last !== this.#index)
+        this.dispatchEvent(
+          new CustomEvent("deck-change", {
+            detail: { index: this.#index, item: this.#items[this.#index] },
+            bubbles: true,
+          }),
+        );
+    }
+    #layout(dx = 0) {
+      const length = this.#items.length;
+      const spread = Math.min(
+        90,
+        Math.max(35, Number(this.getAttribute("spread")) || 68),
+      );
+      this.#root.querySelectorAll(".card").forEach((card, i) => {
+        let step = i - this.#index;
+        if (Math.abs(step) > length / 2) step -= Math.sign(step) * length;
+        const f = step + dx;
+        const wrapped = Math.abs(step - Number(card.dataset.step)) > 1;
+        card.dataset.step = step;
+        card.style.zIndex = String(
+          wrapped ? 1 : 100 - Math.round(Math.abs(f) * 40),
+        );
+        card.style.opacity = Math.abs(f) > 1.6 ? "0" : "1";
+        card.style.pointerEvents = Math.abs(step) > 1 ? "none" : "auto";
+        card.setAttribute("aria-hidden", String(step !== 0));
+        card.style.transitionDuration = this.#drag ? "0s" : "";
+        card.style.transform =
+          "translate(" +
+          f * spread +
+          "%," +
+          Math.abs(f) * 4 +
+          "%) rotate(" +
+          f * 10 +
+          "deg) scale(" +
+          Math.max(0.55, 1 - 0.16 * Math.abs(f)) +
+          ")";
+      });
+    }
+  }
+  customElements.define("luma-deck", LumaDeck);
+})();
+</script>
+    <script id="source-gradient">/*! luma-gradient v1.0.0 · https://github.com/jiang-ran/LumaFrame
+MIT License
+
+Copyright (c) 2026–2027 jiang-ran
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(() => {
+  if (customElements.get("luma-gradient")) return;
+  const palettes = [
+    "#4934ec,#ff66b5,#ffcf64",
+    "#002b75,#00c4bb,#daff80",
+    "#ff634f,#fbba6e,#8252e7",
+    "#1a125c,#715cfe,#82efff",
+  ];
+  class LumaGradient extends HTMLElement {
+    static observedAttributes = ["angle", "midpoint", "colors"];
+    #root = this.attachShadow({ mode: "open" });
+    constructor() {
+      super();
+      this.#root.innerHTML = `<style>
+:host{display:block;width:min(90%,346px);font:13px system-ui;color:#211e34}
+*{box-sizing:border-box}
+.frame{background:#fcfbff;padding:10px;border-radius:22px;box-shadow:0 15px 35px -10px #57359444,0 2px 6px #24104812,inset 0 0 0 1px white}
+.preview{height:110px;position:relative;overflow:hidden;border-radius:14px;background:#593beb}
+.paint,.old{position:absolute;inset:0}
+header,footer,section{display:flex;align-items:center;gap:9px}
+header{position:relative;justify-content:space-between;padding:10px}
+button,output{background:#15102d72;backdrop-filter:blur(12px);color:white;border:1px solid #ffffff40;border-radius:20px;padding:0 11px;height:30px;display:flex;align-items:center;gap:6px;font:600 12px system-ui}
+output{font-variant-numeric:tabular-nums}
+button{cursor:pointer;transition:transform .2s}
+button:active{transform:scale(.92)}
+svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+input{cursor:pointer;margin:0;min-width:0}
+input[type=range]{appearance:none;width:100%;height:24px;background:transparent}
+input::-webkit-slider-runnable-track{height:5px;background:var(--track,#e8e6f2);border-radius:6px}
+input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--handle,#363049);border:3px solid white;margin-top:-6px;box-shadow:0 1px 5px #18102960}
+input::-moz-range-track{height:5px;background:var(--track,#e8e6f2)}
+input::-moz-range-thumb{background:var(--handle,#363049);border:3px solid white;border-radius:50%}
+section{position:absolute;bottom:9px;left:14px;right:14px;--track:#ffffff80}
+section span{color:white;min-width:30px;text-shadow:0 1px 4px #0008;font-weight:bold}
+footer{padding:12px 4px 3px;justify-content:space-between;gap:5px}
+label{position:relative;flex:1;padding:4px 2px;background:#f0eff8;border-radius:9px;display:grid;justify-items:center;gap:3px;font:600 11px monospace}
+label:focus-within{outline:2px solid #714aff}
+i{width:96%;height:17px;border-radius:6px}
+input[type=color]{position:absolute;inset:0;height:100%;width:100%;opacity:0}
+footer button{padding:0 9px;height:44px;border-radius:11px;background:#211e34;justify-content:center;min-width:65px}
+.angle{display:flex;align-items:center;gap:9px;padding:0 6px;margin-top:8px}
+.angle svg{flex:none}
+textarea{width:100%;font-size:12px}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style><div class="frame"><div class="preview"><div class="paint"></div><div class="old" hidden></div><header><output></output><button type="button" class="cycle"><svg viewBox="0 0 20 20"><path d="M2 5h2c5 0 6 10 11 10h3l-3-3m3 3-3 3M2 15h2q2 0 4-3m4-5q1-2 3-2h3l-3-3m3 3-3 3"/></svg><b></b></button></header><section><input type="range" min="5" max="95"><span></span></section></div>
+<div class="angle"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 12V4m-3 3 3-3 3 3"/></svg><input type="range" min="0" max="360"></div>
+<footer>${'<label><i></i><input type="color"><span></span></label>'.repeat(3)}
+<button type="button" class="copy" aria-live="polite"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="3"/><path d="M12 4V2H4Q2 2 2 4V12H4"/></svg>CSS</button></footer><textarea hidden readonly></textarea></div>`;
+      this.#root.addEventListener("input", (e) => {
+        const el = e.target;
+        if (el.type === "color")
+          this.setAttribute(
+            "colors",
+            Array.from(
+              this.#root.querySelectorAll("input[type=color]"),
+              (c) => c.value,
+            ).join(","),
+          );
+        else
+          this.setAttribute(
+            el.closest("section") ? "midpoint" : "angle",
+            el.value,
+          );
+        this.#emit();
+      });
+      this.#get(".cycle").onclick = () => {
+        const old = this.#get(".old");
+        old.style.background = this.value;
+        this.setAttribute(
+          "colors",
+          palettes[
+            (palettes.indexOf(this.colors.join(",")) + 1) % palettes.length
+          ],
+        );
+        if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+          old.hidden = false;
+          old.getAnimations().forEach((a) => a.cancel());
+          old.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 450,
+            fill: "forwards",
+            easing: "ease-out",
+          }).onfinish = () => (old.hidden = true);
+        }
+        this.#emit();
+      };
+      this.#get(".copy").onclick = async () => {
+        const btn = this.#get(".copy"),
+          label = btn.innerHTML;
+        const css = "background: " + this.value + ";";
+        try {
+          await navigator.clipboard.writeText(css);
+          if (btn.textContent !== "✓") {
+            btn.textContent = "✓";
+            setTimeout(() => (btn.innerHTML = label), 1300);
+          }
+        } catch {
+          const el = this.#get("textarea");
+          el.hidden = false;
+          el.value = css;
+          el.select();
+        }
+      };
+    }
+    #get = (s) => this.#root.querySelector(s);
+    #emit() {
+      this.dispatchEvent(
+        new CustomEvent("gradient-change", {
+          detail: { value: this.value },
+          bubbles: true,
+        }),
+      );
+    }
+    get colors() {
+      const c = (this.getAttribute("colors") || "")
+        .toLowerCase()
+        .split(",")
+        .map((v) => v.trim());
+      return c.length === 3 && c.every((v) => /^#[a-f0-9]{6}$/.test(v))
+        ? c
+        : palettes[0].split(",");
+    }
+    get value() {
+      const [a, b, c] = this.colors;
+      return (
+        "linear-gradient(" +
+        this.#get(".angle input").value +
+        "deg, " +
+        a +
+        ", " +
+        b +
+        " " +
+        this.#get("section input").value +
+        "%, " +
+        c +
+        ")"
+      );
+    }
+    connectedCallback() {
+      this.#render();
+    }
+    attributeChangedCallback() {
+      if (this.isConnected) this.#render();
+    }
+    #render() {
+      const zh = this.lang.startsWith("zh");
+      const mid = this.#get("section input"),
+        angle = this.#get(".angle input");
+      mid.value = this.getAttribute("midpoint") ?? 50;
+      angle.value = this.getAttribute("angle") ?? 120;
+      mid.setAttribute("aria-label", zh ? "中间色位置" : "Middle stop");
+      angle.setAttribute("aria-label", zh ? "角度" : "Angle");
+      this.#get(".cycle b").textContent = zh ? "换色" : "Palette";
+      this.#get(".copy").setAttribute(
+        "aria-label",
+        zh ? "复制 CSS" : "Copy CSS",
+      );
+      this.#get(".preview .paint").style.background = this.value;
+      this.#get("textarea").hidden = true;
+      this.#get("section span").textContent = mid.value + "%";
+      mid.style.setProperty("--handle", this.colors[1]);
+      this.#get("output").textContent = angle.value + "°";
+      this.#get(".angle svg").style.transform =
+        "rotate(" + angle.value + "deg)";
+      this.#root.querySelectorAll("label").forEach((el, i) => {
+        const c = this.colors[i];
+        el.querySelector("i").style.background = c;
+        el.querySelector("span").textContent = c.toUpperCase();
+        const field = el.querySelector("input");
+        field.value = c;
+        field.setAttribute("aria-label", (zh ? "颜色 " : "Color ") + (i + 1));
+      });
+    }
+  }
+  customElements.define("luma-gradient", LumaGradient);
+})();
+</script>
+    <script id="source-flip">/*! luma-flip v1.0.0 · https://github.com/jiang-ran/LumaFrame
+MIT License
+
+Copyright (c) 2026–2027 jiang-ran
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(() => {
+  if (customElements.get("luma-flip")) return;
+  const pad = (n) => String(n).padStart(2, "0");
+  class LumaFlip extends HTMLElement {
+    static observedAttributes = ["seconds", "accent"];
+    #root = this.attachShadow({ mode: "open" });
+    #left = 0;
+    #total = 0;
+    #until = 0;
+    #frame;
+    #last = "";
+    constructor() {
+      super();
+      this.#root.innerHTML = `<style>
+:host{display:block;width:min(90%,350px);color:#f7f5ee;font:600 12px system-ui;--ink:#ff6e3d}
+*{box-sizing:border-box}
+.case{background:linear-gradient(155deg,#393938,#171716 56%);border-radius:25px;padding:17px 18px 15px;box-shadow:inset 0 1px 1px #ffffff45,inset 0 -3px 4px #0009,0 3px 0 #151414,0 19px 26px -9px #69250a88,0 5px 9px #30150d33;border:1px solid #121211;container-type:inline-size}
+header,footer,.display,button{display:flex;align-items:center;justify-content:center}
+header{gap:9px;margin-bottom:14px;font:700 10px system-ui;letter-spacing:2px;line-height:14px}
+header:before{content:"";width:7px;height:7px;background:var(--ink);border-radius:50%;box-shadow:0 0 9px var(--ink)}
+.track{flex:1;height:5px;background:#090907;border-radius:5px;overflow:hidden;box-shadow:0 1px 0 #ffffff20}
+.fill{height:100%;background:var(--ink);transform-origin:left}
+.display{gap:1.4cqw;font:700 28cqw/1 Arial,sans-serif;perspective:750px;position:relative;font-variant-numeric:tabular-nums}
+.cell{flex:1;height:31cqw;position:relative;transform-style:preserve-3d;border-radius:10px;box-shadow:0 0 0 2px #090908,0 3px 2px #000}
+b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:linear-gradient(#484846,#323231 50%,#424240 50%,#313130);box-shadow:inset 0 1px 0 #ffffff30;text-shadow:0 2px 4px #0005;backface-visibility:hidden}
+.cell:after{content:"";position:absolute;top:50%;height:2px;left:0;right:0;transform:translateY(-1px);background:#121211;box-shadow:0 1px #ffffff14}
+.top{clip-path:inset(0 0 50% 0)}
+.bottom{clip-path:inset(50% 0 0 0)}
+.sep{width:4cqw;height:4cqw;border-radius:50%;background:var(--ink);box-shadow:0 10cqw var(--ink);transform:translateY(-5cqw);margin:0 1.3cqw}
+footer{margin-top:16px;gap:9px}
+button{cursor:pointer;border:0;border-radius:22px;background:linear-gradient(#474746,#30302f);color:inherit;height:36px;min-width:40px;font:600 13px system-ui;box-shadow:0 2px 1px #000,inset 0 1px #ffffff28;transition:transform .16s}
+button:active{transform:translateY(2px)}
+svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.toggle{background:var(--ink);color:#151515;gap:6px;flex:1}
+.plus{padding:0 12px}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+</style><div class="case"><header><span></span><div class="track"><div class="fill"></div></div></header>
+<div class="display" role="timer">${[0, 1, 2, 3].map((i) => (i === 2 ? '<div class="sep"></div>' : "") + '<div class="cell" aria-hidden="true"><b></b><b class="bottom"></b><b class="top"></b><b class="bottom"></b></div>').join("")}</div>
+<footer><button type="button" class="reset"><svg viewBox="0 0 20 20"><path d="M3 3v5h5M3.5 8a7 7 0 1 1 .7 6"/></svg></button><button type="button" class="toggle"><svg viewBox="0 0 20 20"><path fill="currentColor"/></svg><span></span></button><button type="button" class="plus">+1 min</button></footer></div>`;
+      this.#get(".toggle").onclick = () =>
+        this.running ? this.pause() : this.start();
+      this.#get(".reset").onclick = () => this.reset();
+      this.#get(".plus").onclick = () => this.add(60);
+    }
+    #get = (s) => this.#root.querySelector(s);
+    connectedCallback() {
+      this.#accent();
+      if (!this.#total) this.reset();
+      else this.#tick();
+    }
+    disconnectedCallback() {
+      cancelAnimationFrame(this.#frame);
+    }
+    attributeChangedCallback(key) {
+      if (this.isConnected) key === "seconds" ? this.reset() : this.#accent();
+    }
+    #accent() {
+      const color = this.getAttribute("accent");
+      this.#get(".case").style.setProperty(
+        "--ink",
+        /^#[0-9a-f]{6}$/i.test(color) ? color : "#ff8052",
+      );
+    }
+    get remaining() {
+      return Math.ceil(
+        Math.max(0, this.running ? this.#until - Date.now() : this.#left) /
+          1000,
+      );
+    }
+    get running() {
+      return !!this.#until;
+    }
+    start() {
+      if (this.running) return;
+      if (!this.#left) this.reset();
+      this.#until = Date.now() + this.#left;
+      this.#tick();
+    }
+    pause() {
+      if (!this.running) return;
+      this.#left = Math.max(0, this.#until - Date.now());
+      this.#until = 0;
+      this.#tick();
+    }
+    reset() {
+      this.#until = 0;
+      this.#left = this.#total =
+        Math.min(
+          5999,
+          Math.max(
+            1,
+            Math.round(Number(this.getAttribute("seconds") ?? 1500) || 1),
+          ),
+        ) * 1000;
+      this.#tick();
+    }
+    add(seconds) {
+      if (!Number.isFinite(seconds) || seconds <= 0) return;
+      const delta = Math.min(
+        Math.round(seconds * 1000),
+        5999000 - this.remaining * 1000,
+      );
+      if (this.running) this.#until += delta;
+      else this.#left += delta;
+      this.#total += delta;
+      this.#tick();
+    }
+    #tick = () => {
+      cancelAnimationFrame(this.#frame);
+      const active = this.running;
+      if (active) {
+        this.#left = Math.max(0, this.#until - Date.now());
+        if (!this.#left) this.#until = 0;
+      }
+      const n = Math.ceil(this.#left / 1000);
+      const next = pad(Math.floor(n / 60)) + pad(n % 60);
+      const zh = this.lang.startsWith("zh");
+      const state = this.running ? "running" : n ? "idle" : "done";
+      if (this.#get(".case").dataset.state !== state) {
+        this.#get(".case").dataset.state = state;
+        this.#get("header span").textContent = n ? "FOCUS" : "DONE";
+        this.#get(".reset").setAttribute("aria-label", zh ? "重置" : "Reset");
+        this.#get(".toggle span").textContent = this.running
+          ? zh
+            ? "暂停"
+            : "Pause"
+          : n
+            ? zh
+              ? "开始"
+              : "Start"
+            : zh
+              ? "再来一次"
+              : "Restart";
+        this.#get(".toggle path").setAttribute(
+          "d",
+          this.running ? "M5 4h3v12H5zM12 4h3v12h-3z" : "M6 3L16 10 6 17Z",
+        );
+      }
+      this.#get(".fill").style.transform =
+        "scaleX(" + this.#left / this.#total + ")";
+      if (next !== this.#last) {
+        this.#get(".display").setAttribute(
+          "aria-label",
+          next.slice(0, 2) + ":" + next.slice(2),
+        );
+        this.#root.querySelectorAll(".cell").forEach((cell, i) => {
+          if (next[i] === this.#last[i]) return;
+          const [base, under, front, back] = cell.children;
+          for (const el of [front, back])
+            el.getAnimations().forEach((a) => a.cancel());
+          base.textContent = back.textContent = next[i];
+          under.textContent = front.textContent = this.#last[i] || next[i];
+          front.style.transform = "rotateX(-90deg)";
+          if (
+            !this.#last ||
+            matchMedia("(prefers-reduced-motion:reduce)").matches
+          )
+            return;
+          front.animate(
+            [
+              { transform: "rotateX(0deg)", filter: "brightness(1)" },
+              { transform: "rotateX(-90deg)", filter: "brightness(.5)" },
+            ],
+            { duration: 220, easing: "ease-in" },
+          );
+          back.animate(
+            [
+              { transform: "rotateX(90deg)", filter: "brightness(.5)" },
+              { transform: "rotateX(0deg)", filter: "brightness(1)" },
+            ],
+            {
+              duration: 300,
+              delay: 220,
+              fill: "backwards",
+              easing: "cubic-bezier(.13,.75,.33,1.12)",
+            },
+          );
+        });
+        this.#last = next;
+      }
+      if (this.running && this.isConnected)
+        this.#frame = requestAnimationFrame(this.#tick);
+      if (active && !this.running)
+        this.dispatchEvent(new CustomEvent("finish", { bubbles: true }));
+    };
+  }
+  customElements.define("luma-flip", LumaFlip);
+})();
+</script>
+    <script id="source-trend">/*! luma-trend v1.0.0 · https://github.com/jiang-ran/LumaFrame
+MIT License
+
+Copyright (c) 2026–2027 jiang-ran
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(() => {
+  if (customElements.get("luma-trend")) return;
+  const sample = [
+    42, 52, 46, 62, 71, 63, 78, 54, 44, 64, 70, 65, 73, 82, 85, 77, 63, 68, 94,
+    82, 81, 78, 93, 85, 101, 126, 111, 128, 124, 146,
+  ].map((value, i) => ({
+    label: "06/" + String(i + 1).padStart(2, "0"),
+    value: value * 100,
+  }));
+  class LumaTrend extends HTMLElement {
+    static observedAttributes = ["days", "accent", "label"];
+    #data = sample;
+    #root = this.attachShadow({ mode: "open" });
+    #series = [];
+    #points = [];
+    #frame;
+    #selected = 0;
+    constructor() {
+      super();
+      this.#root.innerHTML = `<style>
+:host{display:block;width:min(92%,396px);font:12px system-ui;color:#f7f9ff;font-variant-numeric:tabular-nums}
+.panel{--ink:#b8fc78;padding:15px 19px 12px;border-radius:21px;border:1px solid #ffffff24;background:linear-gradient(125deg,#262936,#13151e 80%);box-shadow:0 20px 38px -15px #06081993}
+header,.axis,nav,.title,.reading{display:flex;align-items:center}
+header,.axis{justify-content:space-between;gap:6px}
+.title{gap:6px;color:#d1d3df;min-width:0}
+.title span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.title:before{content:"";flex:none;background:var(--ink);width:7px;height:7px;border-radius:50%;box-shadow:0 0 11px color-mix(in srgb,var(--ink),transparent 45%)}
+nav{background:#08091070;border-radius:10px;padding:3px}
+button{border:0;background:none;color:#bec2d2;font:600 11px system-ui;border-radius:7px;padding:6px 9px;cursor:pointer;transition:background .25s,color .25s}
+button[aria-pressed=true]{background:#404250;color:white;box-shadow:0 2px 4px #0004}
+.reading{gap:10px;height:39px}
+strong{font:600 31px Arial,sans-serif;letter-spacing:-1px}
+time{color:var(--ink);font-weight:600}
+svg{display:block;width:100%;height:100px;overflow:visible;touch-action:pan-y;cursor:crosshair;outline-offset:4px}
+.axis{color:#b6b9cb;font-size:11px;margin-top:9px}
+.axis span{max-width:32%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style><div class="panel"><header><div class="title"><span></span></div><nav></nav></header>
+<div class="reading"><strong></strong><time></time></div>
+<svg viewBox="0 0 360 100" preserveAspectRatio="none" tabindex="0" role="slider" aria-valuemin="1">
+<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="var(--ink)" stop-opacity=".32"/><stop offset="1" stop-color="var(--ink)" stop-opacity=".01"/></linearGradient></defs>
+<path d="M0 10h360M0 39h360M0 68h360M0 97h360" stroke="#ffffff21" stroke-dasharray="4 5"/>
+<path class="area" fill="url(#shade)"/><path class="line" fill="none" stroke="var(--ink)" stroke-width="2.7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+<g><path class="cursor" stroke="var(--ink)" opacity=".65" stroke-dasharray="3 3"/><circle r="10" fill="var(--ink)" opacity=".18"/><circle r="5" fill="#1b1d28" stroke="var(--ink)" stroke-width="3"/></g></svg>
+<div class="axis"><span></span><span></span><span></span></div></div>`;
+      const plot = this.#get("svg");
+      plot.onpointerdown = plot.onpointermove = (e) => {
+        const rect = plot.getBoundingClientRect();
+        this.select(
+          Math.round(
+            ((e.clientX - rect.left) / rect.width) * (this.#series.length - 1),
+          ),
+        );
+      };
+      plot.onpointerleave = (e) => {
+        if (e.pointerType === "mouse") this.select(this.#series.length - 1);
+      };
+      plot.onkeydown = (e) => {
+        const actions = {
+          Home: 0,
+          End: this.#series.length - 1,
+          ArrowRight: this.#selected + 1,
+          ArrowLeft: this.#selected - 1,
+        };
+        if (Object.hasOwn(actions, e.key)) {
+          e.preventDefault();
+          this.select(actions[e.key]);
+        }
+      };
+    }
+    #get = (s) => this.#root.querySelector(s);
+    get data() {
+      return this.#data.slice();
+    }
+    set data(list) {
+      if (
+        !Array.isArray(list) ||
+        list.length < 2 ||
+        list.some((p) => !p || !Number.isFinite(p.value))
+      )
+        throw new TypeError("Use two or more {label, value} points");
+      this.#data = list.map((p) => ({
+        label: String(p.label),
+        value: p.value,
+      }));
+      if (this.isConnected) this.#render();
+    }
+    #resize = new ResizeObserver(() => this.#scaleDot());
+    #scaleDot() {
+      const scale = 360 / (this.#get("svg").clientWidth || 360);
+      this.#root
+        .querySelectorAll("circle")
+        .forEach((c) => c.setAttribute("transform", "scale(" + scale + " 1)"));
+    }
+    connectedCallback() {
+      this.#resize.observe(this.#get("svg"));
+      this.#render();
+    }
+    disconnectedCallback() {
+      this.#resize.disconnect();
+      cancelAnimationFrame(this.#frame);
+    }
+    attributeChangedCallback() {
+      if (this.isConnected) this.#render();
+    }
+    #render() {
+      const count = this.#data.length;
+      const n = Math.min(
+        count,
+        Math.max(2, Math.trunc(+this.getAttribute("days")) || 7),
+      );
+      const color = this.getAttribute("accent");
+      this.#get(".panel").style.setProperty(
+        "--ink",
+        /^#[a-f0-9]{6}$/i.test(color) ? color : "#b8fc78",
+      );
+      const zh = this.lang.startsWith("zh");
+      const title = this.getAttribute("label") || (zh ? "访问量" : "Visits");
+      this.#get(".title span").textContent = title;
+      this.#get("svg").setAttribute("aria-label", title);
+      const nav = this.#get("nav");
+      const periods = [
+        ...new Set([7, 14, 30, n].map((k) => Math.min(count, k))),
+      ].sort((a, b) => a - b);
+      if (nav.dataset.periods !== periods.join()) {
+        nav.dataset.periods = periods.join();
+        nav.replaceChildren();
+        periods.forEach((k) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = k + (zh ? " 天" : "D");
+          b.onclick = () => {
+            this.setAttribute("days", k);
+            this.dispatchEvent(
+              new CustomEvent("period-change", {
+                bubbles: true,
+                detail: { days: k },
+              }),
+            );
+          };
+          nav.append(b);
+        });
+      }
+      periods.forEach((k, i) =>
+        nav.children[i].setAttribute("aria-pressed", String(k === n)),
+      );
+      this.#series = this.#data.slice(-n);
+      this.#selected = n - 1;
+      this.#get("svg").setAttribute("aria-valuemax", n);
+      this.#root
+        .querySelectorAll(".axis span")
+        .forEach(
+          (el, i) =>
+            (el.textContent =
+              this.#series[Math.round(((n - 1) * i) / 2)].label),
+        );
+      const values = this.#series.map((p) => p.value);
+      const min = Math.min(...values),
+        max = Math.max(...values);
+      const target = values.map((v) =>
+        max === min ? 50 : 90 - (80 * (v - min)) / (max - min),
+      );
+      cancelAnimationFrame(this.#frame);
+      if (
+        !this.#points.length ||
+        matchMedia("(prefers-reduced-motion:reduce)").matches
+      ) {
+        this.#draw(target);
+        return;
+      }
+      // Resample the previous curve so unequal periods can interpolate without a hard cut.
+      const old = this.#points;
+      const steps = Math.max(old.length, n);
+      const resample = (arr) =>
+        Array.from({ length: steps }, (_, i) => {
+          const pos = (i / (steps - 1)) * (arr.length - 1),
+            left = Math.floor(pos),
+            t = pos - left;
+          return (
+            arr[left] +
+            ((arr[left + 1] ?? arr[left]) - arr[left]) * t * t * (3 - 2 * t)
+          );
+        });
+      const from = resample(old),
+        to = resample(target);
+      let start;
+      const animate = (ms) => {
+        start ??= ms;
+        const t = Math.min(1, (ms - start) / 550);
+        this.#draw(
+          t === 1 ? target : to.map((v, i) => v + (from[i] - v) * (1 - t) ** 4),
+        );
+        if (t < 1) this.#frame = requestAnimationFrame(animate);
+      };
+      this.#draw(from);
+      this.#frame = requestAnimationFrame(animate);
+    }
+    #draw(ys) {
+      this.#points = ys;
+      const step = 360 / (ys.length - 1);
+      let d = "M0 " + ys[0];
+      for (let i = 1; i < ys.length; i++) {
+        const x = step * i;
+        d +=
+          " C" +
+          (x - step * 0.55) +
+          " " +
+          ys[i - 1] +
+          " " +
+          (x - step * 0.45) +
+          " " +
+          ys[i] +
+          " " +
+          x +
+          " " +
+          ys[i];
+      }
+      this.#get(".line").setAttribute("d", d);
+      this.#get(".area").setAttribute("d", d + " V100H0Z");
+      this.#mark();
+    }
+    select(i) {
+      if (!Number.isFinite(i) || !this.#series.length) return;
+      const next = Math.min(
+        this.#series.length - 1,
+        Math.max(0, Math.round(i)),
+      );
+      if (next === this.#selected) return;
+      this.#selected = next;
+      this.#mark();
+      this.dispatchEvent(
+        new CustomEvent("point-change", {
+          bubbles: true,
+          detail: { ...this.#series[next], index: next },
+        }),
+      );
+    }
+    #mark() {
+      const i = this.#selected,
+        pos = (i / (this.#series.length - 1)) * (this.#points.length - 1),
+        j = Math.floor(pos),
+        t = pos - j,
+        y =
+          this.#points[j] +
+          ((this.#points[j + 1] ?? this.#points[j]) - this.#points[j]) *
+            t *
+            t *
+            (3 - 2 * t);
+      const { label, value } = this.#series[i];
+
+      this.#get("g").setAttribute(
+        "transform",
+        "translate(" + (360 * i) / (this.#series.length - 1) + " " + y + ")",
+      );
+      this.#get(".cursor").setAttribute("d", "M0 " + -y + "V" + (100 - y));
+      this.#get("strong").textContent = value.toLocaleString();
+      this.#get("time").textContent = label;
+      this.#get("svg").setAttribute("aria-valuenow", i + 1);
+      this.#get("svg").setAttribute("aria-valuetext", label + " " + value);
+    }
+  }
+  customElements.define("luma-trend", LumaTrend);
+})();
+</script>
     <script id="source-motion">const $ = (s) => document.querySelector(s);
 const all = (s) => [...document.querySelectorAll(s)];
 let en = navigator.language.slice(0, 2) !== "zh";
@@ -1509,9 +2458,51 @@ if (
   ["localhost", "127.0.0.1"].includes(location.hostname)
 )
   $(".pack").remove();
-const names = ["dock", "island", "flow", "glass"];
+const names = [
+  "deck",
+  "gradient",
+  "flip",
+  "trend",
+  "dock",
+  "island",
+  "flow",
+  "glass",
+];
 const nameOf = (id) => "Luma" + id[0].toUpperCase() + id.slice(1);
 const definitions = {
+  deck: [
+    ["spread", "卡片间距", "Spread", 35, 90, 1, 68],
+    ["index", "起始卡片", "Start at", 0, 2, 1, 0],
+  ],
+  gradient: [
+    ["angle", "渐变角度", "Angle", 0, 360, 1, 120],
+    ["midpoint", "色标位置", "Stop (%)", 5, 95, 1, 50],
+  ],
+  flip: [
+    ["seconds", "时长（秒）", "Seconds", 1, 5999, 1, 1500],
+    [
+      "accent",
+      "强调色",
+      "Accent",
+      ["#ff8052", "#ffcf64", "#83e5ff"],
+      0,
+      0,
+      "#ff8052",
+    ],
+  ],
+  trend: [
+    ["days", "时间范围", "Days", ["7", "14", "30"], 0, 0, "7"],
+    [
+      "accent",
+      "曲线颜色",
+      "Line",
+      ["#b8fc78", "#83e5ff", "#ff8052"],
+      0,
+      0,
+      "#b8fc78",
+    ],
+  ],
+
   dock: [
     ["size", "图标尺寸", "Icon size", 32, 68, 1, 52],
     ["magnification", "放大倍数", "Scale", 1, 2, 0.05, 1.6],
@@ -1620,6 +2611,10 @@ function landscape() {
  </svg>`;
 }
 const css = {
+  deck: `.deck{background:radial-gradient(ellipse at 50% 32%,#fff,#e4e0f2 75%,#d4cfe5)}`,
+  gradient: `.gradient{background:radial-gradient(ellipse at 2% 1%,#fff2de,transparent 66%),radial-gradient(ellipse at 100% 95%,#b2dafd,transparent 67%),#d6b6fb}`,
+  flip: `.flip{background:radial-gradient(#97250635 .75px,transparent 1px) 0 0 / 5px 5px,linear-gradient(135deg,#ffa575,#fa6231 65%,#ee4f2e)}`,
+  trend: `.trend{background:radial-gradient(ellipse at top left,#616986,transparent 80%),linear-gradient(130deg,#353747,#181c2d)}`,
   dock: `.dock{background:#543779}.dock luma-dock{margin-top:72px;width:min(100%,540px)}.dock output{position:absolute;top:12px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 7px #37234a}`,
   island: `.island{background:radial-gradient(ellipse at 0 10%,#ffedd9,transparent 60%),radial-gradient(ellipse at 90% 107%,#eab3fd,transparent 72%),linear-gradient(140deg,#ffc1a9,#ffc1d9 45%,#becafa);color:white}
  .island:before,.island:after{content:"";position:absolute;width:140%;height:100%;background:linear-gradient(#fffdff6b,transparent 55%);box-shadow:inset 0 2px 3px white;border-radius:50%;transform:rotate(-26deg);z-index:-1;top:24%;left:-12%}
@@ -1645,6 +2640,10 @@ const css = {
  .glass luma-glass-button{font-size:17px;font-weight:600;line-height:1}`,
 };
 const setup = {
+  deck: function () {},
+  gradient: function () {},
+  flip: function () {},
+  trend: function () {},
   dock: function (stage) {
     const dock = stage.querySelector("luma-dock"),
       out = stage.querySelector("output");
@@ -1735,6 +2734,22 @@ const setup = {
 };
 function body(id) {
   const v = settings[id];
+  if (["deck", "gradient", "flip", "trend"].includes(id)) {
+    const attrs = Object.entries(v)
+      .map(([k, value]) => k + '="' + value + '"')
+      .join(" ");
+    return (
+      "<luma-" +
+      id +
+      ' lang="' +
+      t("zh", "en") +
+      '" ' +
+      attrs +
+      "></luma-" +
+      id +
+      ">"
+    );
+  }
   if (id === "dock")
     return (
       landscape() +
@@ -1758,6 +2773,16 @@ function body(id) {
  </luma-glass>`;
 }
 const descriptions = {
+  deck: ["叠卡轮播 · 左右拖动，点按切换", "Swipe the stack or use the arrows."],
+  gradient: [
+    "渐变编辑 · 点选颜色，复制 CSS",
+    "Edit colors and copy the gradient CSS.",
+  ],
+  flip: ["翻页计时 · 开始专注，随时加时", "Start a countdown or add a minute."],
+  trend: [
+    "交互趋势 · 切换周期，滑动读数",
+    "Change periods and scrub the curve.",
+  ],
   dock: ["磁吸导航 · 悬停放大，点击切换", "Hover to magnify. Select an app."],
   island: [
     "通知队列 · 点击展开，暂停任务",
@@ -1835,7 +2860,10 @@ function code() {
 </luma-glass>`,
   };
   $("textarea").value =
-    '<script src="./luma-' + current + '.js"><\/script>\n' + snippet[current]();
+    '<script src="./luma-' +
+    current +
+    '.js"><\/script>\n' +
+    (snippet[current]?.() ?? body(current));
   $("#notice").textContent = "";
 }
 function apply(id, key, value) {
@@ -1846,13 +2874,19 @@ function apply(id, key, value) {
   else if (key === "progress") {
     component.dataset.start = value;
     stage.querySelector(".start").click();
-  } else if (key === "accent")
+  } else if (key === "accent" && id === "island")
     component.style.setProperty("--island-accent", value);
   else component.setAttribute(key, value);
   code();
 }
 function fields() {
   const choiceNames = {
+    7: ["7 天", "7 days"],
+    14: ["14 天", "14 days"],
+    30: ["30 天", "30 days"],
+    "#ff8052": ["珊瑚", "Coral"],
+    "#b8fc78": ["青柠", "Lime"],
+    "#ffcf64": ["琥珀", "Amber"],
     compact: ["收起", "Compact"],
     expanded: ["展开", "Expanded"],
     aurora: ["极光", "Aurora"],
@@ -1928,6 +2962,24 @@ function route() {
   $("#mount").innerHTML = markup(id);
   setup[id]($("#mount .stage"));
   fields();
+  const host = $("#mount luma-" + id);
+  function sync(keys) {
+    for (const key of keys)
+      if (host.hasAttribute(key)) settings[id][key] = host.getAttribute(key);
+    fields();
+  }
+  if (id === "gradient")
+    host.addEventListener("gradient-change", () =>
+      sync(["colors", "angle", "midpoint"]),
+    );
+  if (id === "trend")
+    host.addEventListener("period-change", () => sync(["days"]));
+  if (id === "deck")
+    host.addEventListener("deck-change", (e) => {
+      if (+settings.deck.index === e.detail.index) return;
+      settings.deck.index = e.detail.index;
+      fields();
+    });
   if (id === "flow") {
     const flow = $("#mount luma-flow");
     $("#mount .color").addEventListener("click", () => {

@@ -1,10 +1,30 @@
 # Luma Motion
 
-Four independent Web Components. Each one ships as a single JavaScript file with its own styles, no external assets and no runtime dependencies. Use HTML, or import a file once in the client entry of your app.
+Eight independent Web Components. Each one ships as a single JavaScript file with its own styles, no external assets and no runtime dependencies. Use HTML, or import a file once in the client entry of your app.
 
 **[Playground](https://jiang-ran.github.io/LumaFrame/motion/) · [Offline playground](https://jiang-ran.github.io/LumaFrame/LumaMotion.html) · [Mobile preview](../../docs/motion-mobile.png) · [MIT](../../LICENSE)**
 
 <table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#deck"><img src="../../docs/motion/deck.gif" width="440" alt="LumaDeck · 滑动切换风景卡片 / Swipe deck"></a><br>
+      <strong>LumaDeck</strong> · Swipe deck
+    </td>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#gradient"><img src="../../docs/motion/gradient.gif" width="440" alt="LumaGradient · 调色并复制 CSS / Gradient editor"></a><br>
+      <strong>LumaGradient</strong> · Gradient editor
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#flip"><img src="../../docs/motion/flip.gif" width="440" alt="LumaFlip · 机械翻页倒计时 / Flip countdown"></a><br>
+      <strong>LumaFlip</strong> · Flip countdown
+    </td>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#trend"><img src="../../docs/motion/trend.gif" width="440" alt="LumaTrend · 切换周期，滑动读数 / Interactive trends"></a><br>
+      <strong>LumaTrend</strong> · Interactive trends
+    </td>
+  </tr>
   <tr>
     <td width="50%" align="center">
       <a href="https://jiang-ran.github.io/LumaFrame/motion/#dock"><img src="../../docs/motion/dock.gif" width="440" alt="LumaDock · 图标随指针放大、回弹 / Spring dock"></a><br>
@@ -32,6 +52,70 @@ Four independent Web Components. Each one ships as a single JavaScript file with
 打开任意下方链接，在调试窗口调整参数。「下载 JS」保存组件，「复制代码」给出最小接入示例，放在同一目录即可运行。要保留背景、控件和示例逻辑，使用「导出 HTML」。合集与独立示例下载后均可离线打开。
 
 Open a playground link, tune the controls, download the JS and paste the snippet into a neighboring HTML file. Export HTML to keep the entire scene. No bundler needed. All components use Shadow DOM. The hosted demos support English and Chinese.
+
+## [LumaDeck](https://jiang-ran.github.io/LumaFrame/motion/#deck)
+
+[Source](./luma-deck.js) · Swipe, tap a side card or focus either arrow and use ← / →. The three default prints are embedded SVGs. 传入至少两张图片，调用 `go(index)` 切换。索引从 0 开始，循环切换。
+
+```html
+<script src="./luma-deck.js"></script>
+<luma-deck index="0" spread="68"></luma-deck>
+<script>
+  const deck = document.querySelector("luma-deck")
+  // Replace these paths with your own files or data URLs.
+  deck.items = [
+    { title: "North", subtitle: "01", image: "./north.jpg" },
+    { title: "South", subtitle: "02", image: "./south.jpg" }
+  ]
+  deck.addEventListener("deck-change", e => console.log(e.detail.index, e.detail.item))
+</script>
+```
+
+## [LumaGradient](https://jiang-ran.github.io/LumaFrame/motion/#gradient)
+
+[Source](./luma-gradient.js) · Pick three colors, move the middle stop (5–95%) and rotate the gradient (0–360°). 点击 CSS 复制背景声明。剪贴板不可用时会显示可手动复制的文本。Use six-digit hex colors.
+
+```html
+<script src="./luma-gradient.js"></script>
+<luma-gradient colors="#4934ec,#ff66b5,#ffcf64" angle="120" midpoint="50"></luma-gradient>
+<script>
+  const editor = document.querySelector("luma-gradient")
+  document.body.style.background = editor.value
+  editor.addEventListener("gradient-change", e => {
+    document.body.style.background = e.detail.value
+  })
+</script>
+```
+
+## [LumaFlip](https://jiang-ran.github.io/LumaFrame/motion/#flip)
+
+[Source](./luma-flip.js) · Countdown from 1 to 5,999 seconds. The GIF uses three seconds, the default is 25 minutes. Call `start()`, `pause()`, `add(seconds)` or `reset()`. 读取 `remaining` 获取剩余秒数，`running` 判断运行状态。后台标签页恢复绘制时会按结束时间校正，计时结束事件可能延后到恢复时触发。
+
+```html
+<script src="./luma-flip.js"></script>
+<luma-flip seconds="1500" accent="#ff8052"></luma-flip>
+<script>
+  document.querySelector("luma-flip").addEventListener("finish", () => {
+    document.title = "Time for a break"
+  })
+</script>
+```
+
+## [LumaTrend](https://jiang-ran.github.io/LumaFrame/motion/#trend)
+
+[Source](./luma-trend.js) · Scrub with mouse, touch or ← / →, Home and End. Replace the sample with at least two daily values in chronological order. `days` displays the last N points. 传入按时间升序排列的每日数据，支持负数和零值。图形按当前区间自动缩放。切换周期触发 `period-change`，选点触发 `point-change`。
+
+```html
+<script src="./luma-trend.js"></script>
+<luma-trend label="Views" days="7" accent="#b8fc78"></luma-trend>
+<script>
+  const trend = document.querySelector("luma-trend")
+  trend.data = [24, 31, 26, 52, 38, 49, 60].map((value, i) => ({
+    label: "Day " + (i + 1), value
+  }))
+  trend.addEventListener("point-change", e => console.log(e.detail.label, e.detail.value))
+</script>
+```
 
 ## [LumaDock](https://jiang-ran.github.io/LumaFrame/motion/#dock)
 
@@ -112,4 +196,4 @@ Listen for `click` on the button and `input` or `change` on the switch and range
 
 From the repository root, run `npm ci`, `npm run dev`, then open `/motion/index.html`. Run `npm run test:motion` with Microsoft Edge or set BROWSER_PATH to a Chromium executable. Run `node scripts/motion-offline.mjs` to generate `dist/LumaMotion.html`. Keep the MIT notices when redistributing the files.
 
-To regenerate the four README GIFs, run `npm run previews:motion` with Edge and FFmpeg installed. Set `BROWSER_PATH` or `FFMPEG_PATH` to override their executable paths. The script drives the offline examples at 25 fps and writes 4.4-second loops to `docs/motion/`.
+To regenerate the eight README GIFs, run `npm run previews:motion` with Edge and FFmpeg installed. Set `BROWSER_PATH` or `FFMPEG_PATH` to override their executable paths. The script drives the offline examples at 25 fps and writes 4.4-second loops to `docs/motion/`.
