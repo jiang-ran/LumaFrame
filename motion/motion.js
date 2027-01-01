@@ -132,7 +132,8 @@ const css = {
  .flow button{background:#07071c70;backdrop-filter:blur(12px);border:1px solid #ffffff50;color:white;border-radius:22px;cursor:pointer;height:32px;min-width:32px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 10px}.flow button:hover{background:#ffffff25}
  .flow i{display:inline-block;width:10px;height:10px;border-radius:50%}`,
   glass: `.glass{background:#130e37;color:white}
- .glass .wall{position:absolute;inset:-16%;background:radial-gradient(circle at 73% 23%,#ffeb9e,#f68b41 9%,#ff6174 18%,transparent 32%),radial-gradient(ellipse at 13% 72%,#9afffc,#2799ef 16%,transparent 40%),radial-gradient(circle at 65% 90%,#dc74ff,#7c4dd8 28%,transparent 52%),#30295f;z-index:-1;filter:brightness(var(--power,1));transition:filter .25s}
+ .glass .wall{position:absolute;inset:-16%;background:radial-gradient(circle at 73% 23%,#ffeb9e,#f68b41 9%,#ff6174 18%,transparent 32%),radial-gradient(ellipse at 13% 72%,#9afffc,#2799ef 16%,transparent 40%),radial-gradient(circle at 65% 90%,#dc74ff,#7c4dd8 28%,transparent 52%),#30295f;z-index:-1;filter:brightness(var(--power,1));transition:filter .19s ease-out,transform .42s cubic-bezier(.24,.78,.35,1);transform:scale(var(--bloom,1))}
+ @media(prefers-reduced-motion:reduce){.glass .wall{transition:none}}
  .glass .wall:before,.glass .wall:after{content:"";position:absolute;inset:21% 49% -64% 4%;border-radius:47%;transform:rotate(-36deg);background:radial-gradient(ellipse at 20% 70%,#dfdbfc00 28%,#baf7ffb5 48%,#58e1ff 62%,#443bd9 76%,#c6a9ff);box-shadow:0 0 10px #3e86fb,inset 1px 2px 12px #fff}
  .glass .wall:after{inset:28% 2% -60% 50%;transform:rotate(58deg);background:radial-gradient(ellipse at 34% 62%,#691395,#ca32b4 44%,#ff9581 64%,#fbe6ae 79%)}
  .glass luma-glass{width:min(83%,304px);--glass-padding:22px;--glass-accent:#ffffffcc;color:white;text-shadow:0 1px 5px #28134255}
@@ -218,6 +219,7 @@ const setup = {
     function render() {
       const power = sw.checked ? +slider.value : 0;
       stage.style.setProperty("--power", 0.28 + power * 0.011);
+      stage.style.setProperty("--bloom", 0.94 + power * 0.0018);
       stage.querySelector("output").textContent = power + "%";
       slider.toggleAttribute("disabled", !sw.checked);
     }

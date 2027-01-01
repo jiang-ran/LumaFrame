@@ -1,4 +1,4 @@
-/*! luma-dock v1.0.0 · https://github.com/jiang-ran/LumaFrame
+/*! luma-dock v1.1.0 · https://github.com/jiang-ran/LumaFrame
 MIT License
 
 Copyright (c) 2026–2027 jiang-ran
@@ -55,19 +55,29 @@ SOFTWARE.
       #list = defaults;
       #buttons = [];
       #size = 48;
+      #motion = matchMedia("(prefers-reduced-motion: reduce)");
+      #springs = [];
+      #frame = 0;
+      #last = 0;
+      #hover = null;
+      #stop = () => this.#magnify(null);
       #ro = new ResizeObserver(() => this.#layout());
       constructor() {
         super();
         this.#root.innerHTML = `<style>
  :host{display:block;max-width:100%;width:520px;position:relative;touch-action:pan-y}
- nav{display:flex;margin:auto;width:max-content;max-width:100%;box-sizing:border-box;align-items:end;padding:calc(var(--s)*.2) calc(var(--s)*.24) calc(var(--s)*.27);gap:calc(var(--s)*.18);background:linear-gradient(130deg,#ffffff49,#fff2);border-radius:calc(var(--s)*.51);box-shadow:inset 0 1px 2px #fffa,inset 0 -1px 1px #fff4,0 14px 42px #0d093440;border:1px solid #ffffff60;backdrop-filter:blur(22px) saturate(155%)}
+ nav{position:relative;isolation:isolate;display:flex;margin:auto;width:max-content;max-width:100%;box-sizing:border-box;align-items:end;padding:calc(var(--s)*.2) calc(var(--s)*.24) calc(var(--s)*.27);gap:calc(var(--s)*.18);border:1px solid transparent}
+ nav:before{content:"";position:absolute;inset:-1px calc(-1px - var(--spread,0px));pointer-events:none;z-index:-1;background:linear-gradient(130deg,#ffffff49,#fff2);border-radius:calc(var(--s)*.51);box-shadow:inset 0 1px 2px #fffa,inset 0 -1px 1px #fff4,0 14px 42px #0d093440;border:1px solid #ffffff60;backdrop-filter:blur(22px) saturate(155%)}
  a,button{appearance:none;position:relative;display:grid;place-items:center;width:var(--s);height:var(--s);flex:none;color:white;cursor:pointer;outline-offset:4px;border:0;border-radius:25%;padding:0;background:transparent;-webkit-tap-highlight-color:transparent}
- i{display:grid;place-items:center;position:absolute;inset:0;border-radius:inherit;background:linear-gradient(155deg,var(--a),var(--b));box-shadow:inset 0 1.5px 2px #ffffffa8,inset 0 -1px 2px #0001,0 4px 9px #16103038;transform:translate(var(--x,0),-3%) scale(var(--k,1));transform-origin:bottom;transition:transform .19s cubic-bezier(.22,.86,.27,1.18);pointer-events:none}
+ i{display:grid;place-items:center;position:absolute;inset:0;border-radius:inherit;background:linear-gradient(155deg,var(--a),var(--b));box-shadow:inset 0 1.5px 2px #ffffffa8,inset 0 -1px 2px #0001,0 4px 9px #16103038;transform:translate3d(var(--x,0px),calc(-3% - var(--lift,0px)),0) scale(var(--k,1));transform-origin:bottom;pointer-events:none}
  svg{width:79%}
- [aria-current]::after{content:"";position:absolute;bottom:calc(var(--s)*-.18);width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 6px #fff9;transform:translateX(var(--x,0));transition:transform .18s}
- span{position:absolute;bottom:calc(100% * var(--k,1) + 12px);border-radius:8px;color:white;background:#111421e8;font:12px/1.4 system-ui;padding:5px 9px;display:none;white-space:nowrap;pointer-events:none;transform:translateX(var(--x,0))}
- [data-near] span,:focus-visible span{display:block}
- @media(prefers-reduced-motion:reduce){i{transition:none;transform:none}span{bottom:110%}}
+ [aria-current]::after{content:"";position:absolute;bottom:calc(var(--s)*-.18);width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 6px #fff9;transform:translateX(var(--x,0));}
+ span{position:absolute;bottom:calc(100% * var(--k,1) + 12px);border-radius:8px;color:white;background:#111421e8;font:12px/1.4 system-ui;padding:5px 9px;white-space:nowrap;pointer-events:none;transform:translateX(var(--x,0))}
+ span{opacity:0;transition:opacity .15s ease}
+ :host(:not([hide-labels])) [data-near] span,:host(:not([hide-labels])) :focus-visible span{opacity:1}
+ i:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(122deg,transparent 24%,#ffffff50 48%,transparent 68%);background-size:260% 100%;background-position:100% 50%;opacity:0;transition:opacity .3s,background-position .5s}
+ [data-near] i:after{opacity:1;background-position:0 50%}
+ @media(prefers-reduced-motion:reduce){i,i:after,span{transition:none}i{transform:none}span{bottom:110%}}
  </style><nav></nav>`;
         const nav = this.#root.querySelector("nav");
         const track = (e) => {
@@ -103,12 +113,21 @@ SOFTWARE.
       connectedCallback() {
         this.#render();
         this.#ro.observe(this);
+        this.#motion.addEventListener("change", this.#stop);
       }
       disconnectedCallback() {
         this.#ro.disconnect();
+        this.#motion.removeEventListener("change", this.#stop);
+        cancelAnimationFrame(this.#frame);
+        this.#frame = 0;
+        this.#last = 0;
+        this.#hover = null;
       }
       attributeChangedCallback() {
-        if (this.isConnected) this.#layout();
+        if (this.isConnected) {
+          this.#layout();
+          this.#magnify(this.#hover);
+        }
       }
       set items(value) {
         if (!Array.isArray(value) || !value.length)
@@ -139,6 +158,7 @@ SOFTWARE.
         });
       }
       #magnify(p) {
+        this.#hover = p;
         const factor = Math.max(
           0,
           Math.min(
@@ -146,30 +166,82 @@ SOFTWARE.
             Number(this.getAttribute("magnification") ?? 1.58) - 1 || 0,
           ),
         );
-        const strength = matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? 0
-          : Math.min(
-              factor,
-              Math.max(
-                0,
-                (this.clientWidth / this.#size - this.#buttons.length * 1.18) /
-                  2.7,
-              ),
-            );
-        this.#buttons.forEach((el, i) => {
-          const distance = p === null ? 0 : i - p;
-          const s = p === null ? 0 : strength;
-          el.style.setProperty(
-            "--k",
-            1 + s * Math.exp(-distance * distance * 0.85),
+        const strength =
+          p === null || this.#motion.matches
+            ? 0
+            : Math.min(
+                factor,
+                Math.max(
+                  0,
+                  (this.clientWidth / this.#size -
+                    this.#buttons.length * 1.18) /
+                    2.7,
+                ),
+              );
+        this.#springs.forEach((state, i) => {
+          const dist = i - (p ?? 0);
+          state.target = strength * Math.exp(-dist * dist * 0.85);
+          state.side = strength * 0.88 * Math.tanh(dist * 1.36);
+          this.#buttons[i].toggleAttribute(
+            "data-near",
+            p !== null && Math.round(p) === i,
           );
-          el.style.setProperty(
-            "--x",
-            this.#size * s * 0.85 * Math.tanh(distance * 1.4) + "px",
-          );
-          el.toggleAttribute("data-near", p !== null && Math.round(p) === i);
         });
+        if (!this.#frame) this.#frame = requestAnimationFrame(this.#step);
       }
+      // Integrate with short substeps so direction changes retain velocity.
+      #step = (now) => {
+        const dt = this.#last
+          ? Math.min(0.05, (now - this.#last) / 1000)
+          : 1 / 60;
+        const n = Math.ceil(dt * 180) || 1,
+          h = dt / n;
+        let moving = false;
+        this.#springs.forEach((s, i) => {
+          for (let tick = 0; tick < n; tick++) {
+            s.v += ((s.target - s.k) * 950 - 48 * s.v) * h;
+            s.k += s.v * h;
+            s.u += ((s.side - s.x) * 1040 - 54 * s.u) * h;
+            s.x += s.u * h;
+            s.bounce += (-610 * s.lift - 27 * s.bounce) * h;
+            s.lift += s.bounce * h;
+          }
+          if (
+            this.#motion.matches ||
+            Math.abs(s.k - s.target) +
+              Math.abs(s.x - s.side) +
+              Math.abs(s.lift) +
+              0.025 * (Math.abs(s.v) + Math.abs(s.u) + Math.abs(s.bounce)) <
+              0.0006
+          ) {
+            Object.assign(s, {
+              v: 0,
+              u: 0,
+              k: s.target,
+              x: s.side,
+              bounce: 0,
+              lift: 0,
+            });
+          } else moving = true;
+          const el = this.#buttons[i];
+          el.style.setProperty("--k", (1 + s.k).toFixed(4));
+          el.style.setProperty("--x", (this.#size * s.x).toFixed(2) + "px");
+          el.style.setProperty(
+            "--lift",
+            (this.#size * (s.lift + s.k * 0.12)).toFixed(2) + "px",
+          );
+        });
+        const edges = [this.#springs[0], this.#springs.at(-1)];
+        const spread = Math.max(...edges.map((s) => Math.abs(s.x) + s.k * 0.5));
+        this.#root
+          .querySelector("nav")
+          .style.setProperty(
+            "--spread",
+            (this.#size * spread).toFixed(2) + "px",
+          );
+        this.#last = moving ? now : 0;
+        this.#frame = moving ? requestAnimationFrame(this.#step) : 0;
+      };
       #render() {
         const nav = this.#root.querySelector("nav");
         nav.setAttribute(
@@ -213,9 +285,21 @@ SOFTWARE.
               return;
             }
             this.setAttribute("active", i);
+            this.#springs[i].bounce = 11;
+            this.#magnify(this.#hover);
           };
           return el;
         });
+        this.#springs = this.#buttons.map(() => ({
+          target: 0,
+          side: 0,
+          k: 0,
+          v: 0,
+          x: 0,
+          u: 0,
+          bounce: 0,
+          lift: 0,
+        }));
         nav.replaceChildren(...this.#buttons);
         this.#layout();
       }

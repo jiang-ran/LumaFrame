@@ -1,4 +1,4 @@
-/*! luma-glass v1.0.0 · https://github.com/jiang-ran/LumaFrame
+/*! luma-glass v1.1.0 · https://github.com/jiang-ran/LumaFrame
 MIT License
 
 Copyright (c) 2026–2027 jiang-ran
@@ -43,6 +43,37 @@ SOFTWARE.
         ];
         #root = this.attachShadow({ mode: "open" });
         #control;
+        #glow = { x: 17, y: 0, tx: 17, ty: 0 };
+        #raf = 0;
+        #last = 0;
+        #reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        #track = (now) => {
+          const g = this.#glow;
+          const dt = this.#last ? Math.min(now - this.#last, 60) : 16;
+          this.#last = now;
+          const k = this.#reduced.matches ? 1 : -Math.expm1(-0.016 * dt);
+          g.x += (g.tx - g.x) * k;
+          g.y += (g.ty - g.y) * k;
+          const settle = Math.abs(g.x - g.tx) + Math.abs(g.y - g.ty) < 0.06;
+          if (settle) {
+            g.x = g.tx;
+            g.y = g.ty;
+            this.#last = 0;
+          }
+          const pane = this.#root.querySelector(".pane");
+          pane.style.setProperty("--glow-x", g.x.toFixed(2) + "%");
+          pane.style.setProperty("--glow-y", g.y.toFixed(2) + "%");
+          this.#raf = settle ? 0 : requestAnimationFrame(this.#track);
+        };
+        #aim(x, y) {
+          this.#glow.tx = x;
+          this.#glow.ty = y;
+          if (!this.#raf) this.#raf = requestAnimationFrame(this.#track);
+        }
+        disconnectedCallback() {
+          cancelAnimationFrame(this.#raf);
+          this.#raf = this.#last = 0;
+        }
         constructor() {
           super();
           const body =
@@ -57,24 +88,29 @@ SOFTWARE.
  :host{display:${kind === "panel" ? "block" : "inline-block"};vertical-align:middle;--glow-x:17%;--glow-y:0%;--surface:var(--glass-accent,#9effd3);color:inherit}
  *{box-sizing:border-box}
  .pane{position:relative;border-radius:var(--radius,26px);isolation:isolate;background:linear-gradient(130deg,#ffffff29,#ffffff06 40%,#ffffff1b),rgba(255,255,255,var(--tint,.13));backdrop-filter:blur(var(--blur,14px)) saturate(165%);-webkit-backdrop-filter:blur(var(--blur,14px)) saturate(165%);box-shadow:0 12px 35px -10px #16153338,inset 1px 1px 2px #ffffffb0,inset -1px -1px 2px #fff6,inset 0 -6px 15px -10px #fff9,inset 0 0 1px 1px #fff4}
- .pane:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1;background:radial-gradient(ellipse 65% 100% at var(--glow-x) var(--glow-y),#fff3,transparent)}
+ .pane:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1;background:radial-gradient(ellipse 65% 100% at var(--glow-x) var(--glow-y),#fff4,transparent),radial-gradient(ellipse 32% 55% at calc(100% - var(--glow-x)) calc(100% - var(--glow-y)),#9cecff35,transparent)}
  .pane:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.2px;background:radial-gradient(ellipse 70% 100% at var(--glow-x) var(--glow-y),#fff,transparent),linear-gradient(150deg,#fff8,#fff1 55%,#fffd);mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude}
  :host(luma-glass) .pane{padding:var(--glass-padding,24px)}
- button{display:flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;padding:10px 18px;font:inherit;font-weight:550;color:inherit;border-radius:inherit;background:none;border:0}
+ button{transition:transform .32s cubic-bezier(.18,1.6,.4,1),background .2s;display:flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;padding:10px 18px;font:inherit;font-weight:550;color:inherit;border-radius:inherit;background:none;border:0}
  button:not(:disabled):active{transform:scale(.96)}
  button:not(:disabled):hover{background:#fff2}
- button[role=switch]{width:52px;height:30px;padding:4px;justify-content:start;border-radius:30px;background:#09122a24;transition:background .24s}
+ button[role=switch]{width:52px;height:30px;padding:4px;justify-content:start;border-radius:30px;background:#09122a24;transition:background .28s,transform .32s cubic-bezier(.18,1.6,.4,1)}
  button[role=switch][aria-checked=true]{background:var(--surface)}
- span{width:22px;height:22px;border-radius:50%;background:linear-gradient(150deg,white,#edf1fa);box-shadow:0 1px 6px #0003;transition:transform .3s cubic-bezier(.3,1.5,.45,1)}
+ span{width:22px;height:22px;border-radius:50%;background:linear-gradient(150deg,white,#edf1fa);box-shadow:0 1px 6px #0003;transition:transform .38s cubic-bezier(.24,1.52,.38,1),border-radius .23s,box-shadow .24s}
  [aria-checked=true] span{transform:translateX(22px)}
+ button[role=switch]:active span{border-radius:45%;box-shadow:0 1px 12px #fff9}
+ button[role=switch]:active:not([aria-checked=true]) span{transform:scaleX(1.18) translateX(2px)}
+ button[role=switch]:active[aria-checked=true] span{transform:translateX(20px) scaleX(1.18)}
  button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
  :host(luma-glass-range){width:100%}
  input{margin:0;display:block;appearance:none;cursor:pointer;width:100%;height:26px;border-radius:inherit;background:linear-gradient(to right,var(--surface) var(--fill),transparent var(--fill))}
- input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0004}
+ input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,white,#e5ecff);box-shadow:0 1px 5px #0004;transition:transform .26s cubic-bezier(.2,1.4,.3,1)}
  input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:white}
+ input:active::-webkit-slider-thumb{transform:scale(1.27);box-shadow:0 2px 8px #31156166,0 0 0 4px #ffffff36}
+ input:active::-moz-range-thumb{transform:scale(1.27)}
  input:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
  @supports not (backdrop-filter:blur(1px)){.pane{background:#828aa6b0}}
- @media(prefers-reduced-motion:reduce){span,button{transition:none!important}}
+ @media(prefers-reduced-motion:reduce){span,button,input::-webkit-slider-thumb{transition:none!important}span,button{transition:none!important}}
  </style><div class="pane">${body}</div>`;
           this.#control = this.#root.querySelector("button,input");
           if (kind === "switch")
@@ -90,18 +126,16 @@ SOFTWARE.
                 this.value = this.#control.value;
                 this.#send(event);
               });
-          this.#root.querySelector(".pane").onpointermove = (e) => {
-            if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const pane = this.#root.querySelector(".pane");
+          pane.onpointermove = (e) => {
+            if (this.#reduced.matches) return;
             const box = this.getBoundingClientRect();
-            this.style.setProperty(
-              "--glow-x",
-              (100 * (e.clientX - box.left)) / box.width + "%",
-            );
-            this.style.setProperty(
-              "--glow-y",
-              (100 * (e.clientY - box.top)) / box.height + "%",
+            this.#aim(
+              (100 * (e.clientX - box.left)) / box.width,
+              (100 * (e.clientY - box.top)) / box.height,
             );
           };
+          pane.onpointerleave = pane.onpointercancel = () => this.#aim(17, 0);
         }
         #send(name) {
           this.dispatchEvent(

@@ -1,4 +1,4 @@
-/*! luma-flow v1.0.0 · https://github.com/jiang-ran/LumaFrame
+/*! luma-flow v1.1.0 · https://github.com/jiang-ran/LumaFrame
 MIT License
 
 Copyright (c) 2026–2027 jiang-ran
@@ -42,7 +42,7 @@ SOFTWARE.
       #last = 0;
       #frame = 0;
       #visible = false;
-      #cursor = { x: 0.5, y: 0.5, weight: 0, active: false };
+      #cursor = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, weight: 0, active: false };
       #pulses = [];
       #dust = [];
       #reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -89,8 +89,8 @@ SOFTWARE.
       #move = (e) => {
         const box = this.getBoundingClientRect();
         Object.assign(this.#cursor, {
-          x: (e.clientX - box.left) / box.width,
-          y: (e.clientY - box.top) / box.height,
+          tx: (e.clientX - box.left) / box.width,
+          ty: (e.clientY - box.top) / box.height,
           active: true,
         });
       };
@@ -100,7 +100,7 @@ SOFTWARE.
       #tap = (e) => {
         if (e.target === this) {
           this.#move(e);
-          this.pulse(this.#cursor.x, this.#cursor.y);
+          this.pulse(this.#cursor.tx, this.#cursor.ty);
         }
       };
       pulse(x = 0.5, y = 0.5) {
@@ -149,15 +149,20 @@ SOFTWARE.
         if (!this.#running || !this.#bg) return;
         this.#frame = requestAnimationFrame(this.#tick);
         const delta = now - this.#last;
-        if (delta < 1000 / 45) return;
+        const dt = this.#last ? Math.min(64, delta) * 0.001 : 0;
         const speed = Math.max(
           0.1,
           Math.min(3, +this.getAttribute("speed") || 1),
         );
-        if (this.#last) this.#t += Math.min(60, delta) * 0.001 * speed;
+        this.#t += dt * speed;
         this.#last = now;
-        this.#cursor.weight +=
-          ((this.#cursor.active ? 1 : 0) - this.#cursor.weight) * 0.12;
+        const m = this.#cursor,
+          ease = -Math.expm1(-dt * 14);
+        m.x += (m.tx - m.x) * ease;
+        m.y += (m.ty - m.y) * ease;
+        m.weight +=
+          ((m.active ? 1 : 0) - m.weight) *
+          -Math.expm1(-dt * (m.active ? 9 : 5));
         this.#paint();
       };
       #paint() {
@@ -179,15 +184,40 @@ SOFTWARE.
         ctx.fillRect(0, 0, w, h);
         ctx.globalCompositeOperation = "lighter";
         ctx.fillStyle = ctx.strokeStyle = this.#line;
-        const samples = Math.max(70, Math.min(210, Math.floor(w / 5)));
-        function wave(x, v) {
+        const samples = Math.max(72, Math.min(195, Math.round(w / 5)));
+        const sway = sin(t) * 0.27,
+          breath = 0.5 + 0.5 * cos(t);
+        const pulses = this.#pulses.filter((p) => t - p.start < 1.4);
+        this.#pulses = pulses;
+        // Compute the interaction field once per column, shared by all strands.
+        function field(x) {
+          let rise = 0;
+          for (const p of pulses) {
+            const age = (t - p.start) / 1.4;
+            const delta = Math.abs(x - p.x) - age * 0.54;
+            rise +=
+              0.085 *
+              (1 - age) ** 2 *
+              cos(delta * 60) *
+              exp(-delta * delta * 180);
+          }
+          return [
+            x * 7 - t,
+            11 * x + t + sway,
+            0.5 + 0.062 * sin(4 * x + t) + rise,
+            m.weight * 0.7 * exp(-((x - m.x) ** 2) * 29),
+          ];
+        }
+        const columns = Array.from({ length: samples + 1 }, (_, i) =>
+          field(i / samples),
+        );
+        function wave([phase, echo, base, pull], v) {
           const y =
-            0.51 +
-            0.185 * sin(x * 7 + v * 3.9 - t * 0.58) +
-            0.135 * cos(11 * x - v * 3 + t * 0.75) +
-            0.39 * (v - 0.5) +
-            0.09 * sin(4 * x + t * 0.74);
-          return y + (m.y - y) * m.weight * 0.68 * exp(-((x - m.x) ** 2) * 32);
+            base +
+            0.161 * sin(phase + v * 3.9) +
+            0.112 * cos(echo - v * 3) +
+            (0.32 + 0.05 * breath) * (v - 0.5);
+          return y + (m.y - y) * pull;
         }
         const lines = Math.round(85 * density);
         for (let i = 0; i <= lines; i++) {
@@ -195,10 +225,10 @@ SOFTWARE.
           ctx.beginPath();
           for (let j = 0; j <= samples; j++) {
             const x = j / samples;
-            ctx.lineTo(x * w, h * wave(x, v));
+            ctx.lineTo(x * w, h * wave(columns[j], v));
           }
-          ctx.globalAlpha = 0.22 + 0.37 * cos(v * 11 + t) ** 8;
-          ctx.lineWidth = 0.75;
+          ctx.globalAlpha = 0.19 + 0.46 * cos(v * 11 + t) ** 8;
+          ctx.lineWidth = 0.68 + 0.25 * (0.5 + 0.5 * sin(17 * v + t));
           ctx.stroke();
           if (i % 7 === 0) {
             ctx.globalAlpha = 0.055;
@@ -211,19 +241,27 @@ SOFTWARE.
         }
         for (let i = 0; i < 1100 * density; i++) {
           const [a, b, c, d] = this.#dust[i],
-            x = (a + t * 0.03 * (d + 0.1)) % 1;
-          const y = i % 4 === 0 ? b : wave(x, b) + 0.5 * (c - 0.5) * d;
+            x = a + 0.052 * sin(t + 6 * b) * d;
+          const y = i % 4 === 0 ? b : wave(field(x), b) + 0.5 * (c - 0.5) * d;
           const r = 0.4 + d ** 4 * 1.9;
-          ctx.globalAlpha = 0.14 + 0.75 * (0.5 + 0.5 * sin(i + t * 1.9));
-          ctx.fillRect(x * w, y * h, r, r);
-        }
-        this.#pulses = this.#pulses.filter((p) => t - p.start < 1.2);
-        for (const p of this.#pulses) {
-          const f = (t - p.start) / 1.2;
-          ctx.globalAlpha = 0.7 * (1 - f) ** 2;
-          ctx.lineWidth = 1.8;
+          ctx.globalAlpha = 0.14 + 0.75 * (0.5 + 0.5 * sin(i + t * 2));
           ctx.beginPath();
-          ctx.arc(w * p.x, h * p.y, 5 + w * 0.35 * f, 0, 7);
+          ctx.arc(x * w, y * h, r * 0.52, 0, Math.PI * 2);
+          ctx.fill();
+          if (i % 21 === 0) {
+            ctx.globalAlpha *= 0.12;
+            ctx.beginPath();
+            ctx.arc(x * w, y * h, r * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (const p of this.#pulses) {
+          const f = (t - p.start) / 1.4;
+          ctx.globalAlpha = 0.75 * (1 - f) ** 2;
+          ctx.lineWidth = 1 + 2 * (1 - f);
+          ctx.beginPath();
+          ctx.arc(w * p.x, h * p.y, 5 + w * 0.54 * f, 0, 7);
           ctx.stroke();
         }
       }
