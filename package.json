@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build && node scripts/lens-offline.mjs && node scripts/motion-offline.mjs",
     "preview": "vite preview",
     "test": "node tests/check.mjs",
+    "previews:motion": "node scripts/motion-offline.mjs && node scripts/motion-previews.mjs",
     "test:motion": "node scripts/motion-offline.mjs && node tests/motion.mjs",
     "test:lens": "npm run lens:offline && node tests/lens.mjs",
     "lens:offline": "node scripts/lens-offline.mjs"

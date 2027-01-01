@@ -49,10 +49,14 @@ try {
   await shot("motion");
   const dock = loc("luma-dock button");
   await dock.nth(2).hover();
-  assert(
-    await dock
-      .nth(2)
-      .evaluate((el) => parseFloat(el.style.getPropertyValue("--k")) > 1.25),
+  await page.waitForFunction(
+    () =>
+      parseFloat(
+        document
+          .querySelector("luma-dock")
+          .shadowRoot.querySelectorAll("button")[2]
+          .style.getPropertyValue("--k"),
+      ) > 1.25,
   );
   await dock.nth(2).click();
   await page.keyboard.press("ArrowRight");

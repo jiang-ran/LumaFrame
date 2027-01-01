@@ -4,7 +4,28 @@ Four independent Web Components. Each one ships as a single JavaScript file with
 
 **[Playground](https://jiang-ran.github.io/LumaFrame/motion/) · [Offline playground](https://jiang-ran.github.io/LumaFrame/LumaMotion.html) · [Mobile preview](../../docs/motion-mobile.png) · [MIT](../../LICENSE)**
 
-[![Luma Motion interactive component collection](../../docs/motion.png)](https://jiang-ran.github.io/LumaFrame/motion/)
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#dock"><img src="../../docs/motion/dock.gif" width="440" alt="LumaDock · 图标随指针放大、回弹 / Spring dock"></a><br>
+      <strong>LumaDock</strong> · Spring dock
+    </td>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#island"><img src="../../docs/motion/island.gif" width="440" alt="LumaIsland · 任务展开、进度与完成提醒 / Live progress"></a><br>
+      <strong>LumaIsland</strong> · Live progress
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#flow"><img src="../../docs/motion/flow.gif" width="440" alt="LumaFlow · 流光粒子跟随指针、泛起涟漪 / Interactive waves"></a><br>
+      <strong>LumaFlow</strong> · Interactive waves
+    </td>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#glass"><img src="../../docs/motion/glass.gif" width="440" alt="LumaGlass · 玻璃高光、灯光开关与调光 / Glass controls"></a><br>
+      <strong>LumaGlass</strong> · Glass controls
+    </td>
+  </tr>
+</table>
 
 ## 使用方法 · Getting started
 
@@ -90,3 +111,5 @@ Listen for `click` on the button and `input` or `change` on the switch and range
 ## Development
 
 From the repository root, run `npm ci`, `npm run dev`, then open `/motion/index.html`. Run `npm run test:motion` with Microsoft Edge or set BROWSER_PATH to a Chromium executable. Run `node scripts/motion-offline.mjs` to generate `dist/LumaMotion.html`. Keep the MIT notices when redistributing the files.
+
+To regenerate the four README GIFs, run `npm run previews:motion` with Edge and FFmpeg installed. Set `BROWSER_PATH` or `FFMPEG_PATH` to override their executable paths. The script drives the offline examples at 25 fps and writes 4.4-second loops to `docs/motion/`.
