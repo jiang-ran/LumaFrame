@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Luma Motion · Interactive Web Components</title>
+    <meta
+      name="description"
+      content="Four standalone Web Components. Explore spring navigation, queued notifications, interactive particle ribbons and glass controls. Copy the code or download a working HTML."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="motion.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <img src="mark.svg" width="36" alt="" />Luma Motion
+        </div>
+        <nav>
+          <a href="../">LumaFrame ↗</a><button id="lang">EN</button
+          ><a
+            class="btn"
+            href="https://github.com/jiang-ran/LumaFrame/tree/main/public/motion"
+            >GitHub ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1 data-en="Interactive components">交互组件实验室</h1>
+          <p
+            data-en="Four independent Web Components. Adjust them here, then take the code."
+          >
+            四个独立组件，直接上手体验，调好参数后带走代码。
+          </p>
+        </div>
+        <a class="btn pack" href="../LumaMotion.html" download
+          ><span aria-hidden="true">↓</span>
+          <span data-en="Offline collection">下载离线合集</span></a
+        >
+      </div>
+      <div id="grid"></div>
+      <footer>
+        <span>© jiang-ran · MIT License</span
+        ><a href="../lens/index.html" data-en="Explore LumaLens ↗"
+          >试试图像对比插件 LumaLens ↗</a
+        >
+      </footer>
+    </main>
+    <dialog>
+      <div class="top">
+        <h2></h2>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <div id="mount"></div>
+      <div class="fields"></div>
+      <div class="tools">
+        <button id="reset" data-en="Reset">恢复默认</button
+        ><button class="btn" id="js" data-en="Download JS">下载 JS</button
+        ><button class="btn" id="copy" data-en="Copy code">复制代码</button
+        ><button class="btn bright" id="html" data-en="Export HTML">
+          导出 HTML
+        </button>
+      </div>
+      <p id="tip"></p>
+      <textarea aria-label="HTML" readonly spellcheck="false"></textarea>
+      <div id="notice" role="status"></div>
+    </dialog>
+    <script src="luma-dock.js"></script>
+    <script src="luma-island.js"></script>
+    <script src="luma-flow.js"></script>
+    <script src="luma-glass.js"></script>
+    <script src="motion.js"></script>
+  </body>
+</html>
