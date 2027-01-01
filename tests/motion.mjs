@@ -47,6 +47,53 @@ try {
       await page.screenshot({ path: "docs/" + name + ".png", fullPage: true });
   }
   await shot("motion");
+  const deck = loc("luma-deck");
+  await deck.locator("button").last().click();
+  assert.equal(await deck.evaluate((el) => el.index), 1);
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await deck.evaluate((el) => el.index), 0);
+  const box = await deck.locator(".track").boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 91);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 80, box.y + 91, { steps: 7 });
+  await page.mouse.up();
+  assert.equal(await deck.evaluate((el) => el.index), 1);
+  const editor = loc("luma-gradient");
+  await editor.locator(".cycle").click();
+  await editor.locator(".angle input").press("ArrowRight");
+  assert.equal(
+    await editor.evaluate((el) => el.value),
+    "linear-gradient(121deg, #002b75, #00c4bb 50%, #daff80)",
+  );
+  const flip = loc("luma-flip");
+  await flip.locator(".plus").click();
+  assert.equal(await flip.evaluate((el) => el.remaining), 1560);
+  await flip.locator(".reset").click();
+  assert.equal(await flip.evaluate((el) => el.remaining), 1500);
+  await flip.evaluate((el) => {
+    el.setAttribute("seconds", "1");
+    el.addEventListener("finish", () => (el.dataset.finished = "yes"));
+    el.start();
+    el.pause();
+  });
+  assert.equal(await flip.evaluate((el) => el.running), false);
+  await flip.locator(".toggle").click();
+  await page.waitForFunction(
+    () => document.querySelector("luma-flip").dataset.finished === "yes",
+  );
+  assert.equal(await flip.evaluate((el) => el.remaining), 0);
+  const chart = loc("luma-trend");
+  await chart.locator("button").last().click();
+  await chart.locator("svg").press("Home");
+  assert.equal(await chart.locator("time").textContent(), "06/01");
+  await chart.evaluate((el) => {
+    el.data = [
+      { label: "a", value: 0 },
+      { label: "b", value: 0 },
+    ];
+  });
+  assert.equal(await chart.locator("time").textContent(), "b");
+  assert(!(await chart.locator(".line").getAttribute("d")).includes("NaN"));
   const dock = loc("luma-dock button");
   await dock.nth(2).hover();
   await page.waitForFunction(
@@ -101,7 +148,26 @@ try {
   await offline.goto(local("dist/LumaMotion.html"));
   await offline.locator("luma-dock button").first().tap();
   assert.equal(await offline.locator(".dock output").textContent(), "Explore");
-  for (const id of ["dock", "island", "flow", "glass"]) {
+  await offline.locator("luma-deck button").first().tap();
+  assert.equal(
+    await offline.locator("luma-deck").evaluate((el) => el.index),
+    2,
+  );
+  await offline.locator("luma-trend button").nth(1).tap();
+  assert.equal(
+    await offline.locator("luma-trend svg").getAttribute("aria-valuemax"),
+    "14",
+  );
+  for (const id of [
+    "deck",
+    "gradient",
+    "flip",
+    "trend",
+    "dock",
+    "island",
+    "flow",
+    "glass",
+  ]) {
     await loc("[data-edit=" + id + "]").click();
     await loc("dialog[open]").waitFor();
     if (id === "island") {
@@ -112,11 +178,16 @@ try {
         ),
       );
     }
-    const range = loc("dialog input").first();
+    if (id === "gradient") await loc("#mount .cycle").click();
+    if (id === "deck") await loc("#mount button").last().click();
+    if (id === "trend") await loc("#mount button").last().click();
+    const range = loc(".fields input,.fields select").first();
     await range.focus();
     await page.keyboard.press("ArrowLeft");
     const v = await range.inputValue();
-    assert((await loc("textarea").inputValue()).includes(v));
+    assert(
+      (await loc("dialog textarea[aria-label=HTML]").inputValue()).includes(v),
+    );
     for (const type of ["js", "html"]) {
       const pending = page.waitForEvent("download");
       await loc("#" + type).click();
@@ -126,7 +197,9 @@ try {
       if (type === "js") {
         const js = await readFile(path, "utf8");
         assert(js.includes("MIT License"));
-        const embed = await loc("textarea").inputValue();
+        const embed = await loc(
+          "dialog textarea[aria-label=HTML]",
+        ).inputValue();
         assert(embed.length < 800);
         await offline.goto("about:blank");
         await offline.setContent(
@@ -147,6 +220,22 @@ try {
         (id) => !!document.querySelector("luma-" + id)?.shadowRoot,
         id,
       );
+      if (id === "gradient")
+        assert(
+          (
+            await offline.locator("luma-gradient").evaluate((el) => el.value)
+          ).includes("#002b75"),
+        );
+      if (id === "deck")
+        assert.equal(
+          await offline.locator("luma-deck").evaluate((el) => el.index),
+          1,
+        );
+      if (id === "trend")
+        assert.equal(
+          await offline.locator("luma-trend").getAttribute("days"),
+          v,
+        );
       assert(
         await offline.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

@@ -1,10 +1,30 @@
 # LumaFrame · 流光工作台
 
-React 工作台模板与四个独立动效组件。**点击动图**，在线调参、复制代码或导出离线 HTML。
+React 工作台模板与八个独立动效组件。**点击动图**，在线调参、复制代码或导出离线 HTML。
 
 **[在线工作台 ↗](https://jiang-ran.github.io/LumaFrame/)** · [Luma Motion](https://jiang-ran.github.io/LumaFrame/motion/) · [单文件离线合集](https://jiang-ran.github.io/LumaFrame/LumaMotion.html) · [组件 API / English](public/motion/README.md) · [MIT](LICENSE)
 
 <table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#deck"><img src="docs/motion/deck.gif" width="440" alt="LumaDeck · 滑动切换风景卡片 / Swipe deck"></a><br>
+      <strong>LumaDeck</strong> · 滑动切换风景卡片
+    </td>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#gradient"><img src="docs/motion/gradient.gif" width="440" alt="LumaGradient · 调色并复制 CSS / Gradient editor"></a><br>
+      <strong>LumaGradient</strong> · 调色并复制 CSS
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#flip"><img src="docs/motion/flip.gif" width="440" alt="LumaFlip · 机械翻页倒计时 / Flip countdown"></a><br>
+      <strong>LumaFlip</strong> · 机械翻页倒计时
+    </td>
+    <td width="50%" align="center">
+      <a href="https://jiang-ran.github.io/LumaFrame/motion/#trend"><img src="docs/motion/trend.gif" width="440" alt="LumaTrend · 切换周期，滑动读数 / Interactive trends"></a><br>
+      <strong>LumaTrend</strong> · 切换周期，滑动读数
+    </td>
+  </tr>
   <tr>
     <td width="50%" align="center">
       <a href="https://jiang-ran.github.io/LumaFrame/motion/#dock"><img src="docs/motion/dock.gif" width="440" alt="LumaDock · 图标随指针放大、回弹 / Spring dock"></a><br>
@@ -27,13 +47,13 @@ React 工作台模板与四个独立动效组件。**点击动图**，在线调�
   </tr>
 </table>
 
-四个组件均为零运行时依赖的 Web Components，可单独下载 JS。Island 演示使用模拟任务，Glass 只调节场景亮度。[静态预览](docs/motion.png) · [手机预览](docs/motion-mobile.png)
+八个组件均为零运行时依赖的 Web Components，可单独下载 JS。Trend 使用示例数据，Island 演示使用模拟任务，Glass 只调节场景亮度。[静态预览](docs/motion.png) · [手机预览](docs/motion-mobile.png)
 
 ## 工作台
 
 可直接改成应用后台、数据看板或桌面软件 Web 界面的 React 模板。TypeScript + Vite，图表使用 SVG，流光由 Canvas 绘制，运行时无需外部图片、字体或数据服务。
 
-A React dashboard starter with an offline exporter, 18 HTML widgets, [four interactive Web Components](public/motion/README.md) and [LumaLens](public/lens/README.md), a standalone image comparison Web Component.
+A React dashboard starter with an offline exporter, 18 HTML widgets, [eight interactive Web Components](public/motion/README.md) and [LumaLens](public/lens/README.md), a standalone image comparison Web Component.
 
 [用模板创建项目](https://github.com/jiang-ran/LumaFrame/generate) · [浅色预览](docs/light.png) · [手机预览](docs/mobile.png) · [LumaLens 图像对比](https://jiang-ran.github.io/LumaFrame/lens/)
 
